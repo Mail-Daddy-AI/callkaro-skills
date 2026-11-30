@@ -63,7 +63,7 @@ Observed, not a rulebook; conventions are still forming.
 
 ## Base prompt vs capability or node
 
-- **Base (agent persona)**: everything true for the whole call: role, goal, objectives, call metadata, instructions (speaking style, language, conversation rules), general objections, guardrails. In types 2 and 3 the base contains no stage-specific flow.
+- **Base (agent persona)**: everything true for the whole call: role, goal, objectives, call metadata, instructions (speaking style, language, conversation rules), general objections, guardrails. In types 2 and 3 the base contains no stage scripts, only a field checklist: the stages in order, one line each, and "collect only these fields".
 - **Capability or node**: only that stage's call flow and the objections that belong to it. Capabilities are flow-stitching blocks; the persona is who the agent is.
 
 ## Sizing and boundaries
@@ -123,7 +123,8 @@ State these before writing prompts, and get agreement unless an end-to-end build
 ## Common design mistakes
 
 - If/else ladders on metadata inside the prompt.
-- Stage flow in the base prompt, or persona rules repeated in every capability.
+- Stage scripts in the base prompt, or persona rules repeated in every capability. (The one-line-per-stage field checklist belongs there.)
+- A base prompt with no field checklist: when a switch stalls, the model asks whatever a call like this usually asks.
 - Tiny capabilities that speak one line and switch.
 - Patching a bug with another "NEVER" line instead of finding the cause ([review debug](../quality/review-debug.md)).
 - Choosing multi-prompt or pathway because it sounds more advanced, for a flow that fits one prompt.
