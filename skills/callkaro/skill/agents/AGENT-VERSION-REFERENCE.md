@@ -94,7 +94,7 @@ Rules:
 
 | Field | Type / default | What it does at call time |
 | --- | --- | --- |
-| `systemprompt` | string, `"You are a helpful assistant."` | Type 0: the whole script. Types 2/3: the **shared base** — persona, brand, standing rules, tone, universal rebuttals, language rules, persona gender. Prepended to the active capability/node prompt unless that node sets `overwrite: true`. **Must not contain a call flow** on 2/3. |
+| `systemprompt` | string, `"You are a helpful assistant."` | Type 0: the whole script. Types 2/3: the **shared base** — persona, brand, standing rules, tone, universal rebuttals, FAQ answers, language rules, persona gender. Prepended to the active capability/node prompt unless that node sets `overwrite: true`. On 2/3 it holds **no stage scripts**, but it does hold a **field checklist**: the stages in order, one line each with what that stage collects, and "collect only these fields; never ask the caller anything else". Without it a call whose switch stalls has no list of what to ask, and the model invents questions (email, vehicle, education). |
 | `role` | string, `""` | Type 1. Identity, expertise, persona, tone. |
 | `goal` | string, `""` | Type 1. Objectives and desired outcomes. |
 | `callFlow` | string, `""` | Type 1. Step-by-step conversation structure. |
@@ -196,8 +196,9 @@ Type-3 node-only fields:
 | `extract_variables` | object[] | Values captured live inside this node. |
 | `position` | `{x, y}` | Visual layout only, never semantic. |
 
-Use `global` nodes for cross-cutting concerns: objection handling, "talk to a human", FAQ/knowledge
-answers, opt-out/DND, abusive-caller handling. A global node is never "unreachable" for lacking an
+Use `global` nodes (or the base prompt) for cross-cutting concerns: objection handling, "talk to a human", FAQ/knowledge
+answers, opt-out/DND, abusive-caller handling. Never put an answer the caller can ask for at any stage in one
+`normal` node only: it is unreachable from the other stages. A global node is never "unreachable" for lacking an
 inbound edge.
 
 `transitions[]` entry:
@@ -226,7 +227,10 @@ rephrase, handle refusal) into `system_prompt`, and **never** mark a variable re
 might legitimately refuse it — the gate blocks *every* outgoing edge including the "not interested"
 escape, trapping the call. Prefer `true` for any variable an expression routes on, otherwise the
 expression evaluates against a missing value. A variable is declared on the node that captures it
-and stays readable by downstream nodes' expressions.
+and stays readable by downstream nodes' expressions: never declare it again (required) in a later node, whose gate
+then waits for a value the caller gave earlier. Every field node needs a way on for a caller who refuses or stays
+unclear: an `unknown` value of the variable (or a flag) and an edge that continues, unless the client's document
+says that answer ends the call.
 
 ### Expression grammar (`condition_type: 1`) — strictly parsed
 
@@ -565,7 +569,10 @@ On type 3, version-level `model`/`secondary_model`/`temperature` do not drive ro
   enumerated in the `description`).
 - `name`: `snake_case`; `description` **is** the extraction spec — write it as a question or a
   precise instruction.
-- `defaultValue` matches the type (`""` / `0` / `false`) and is used when nothing is extracted.
+- `defaultValue` matches the type (`""` / `0` / `false`) and is used when nothing is extracted. So a Yes/No
+  field that is optional or captured only if volunteered is a `selector` with a blank default, not a `boolean`:
+  a boolean reports "No" for a question nobody asked. A disposition always gets one of its values, never
+  `unknown`. Call duration and the recording URL come from `call_metadata`, never the transcript.
 - `defaultValueConfig.source`: `static_value` (use `defaultValue`) or `call_metadata` (fall back to
   the metadata `key`).
 
