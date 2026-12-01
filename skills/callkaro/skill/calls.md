@@ -38,18 +38,19 @@ call delete** — by design.
 
 Useful fields on a call: `name` (type), `from`, `to`, `agent.name`,
 `versionId.versionName`, `call_duration` (s), `hangup_reason`,
-`disposition_reason`, `conversion_status`, `total_credits`,
-`recording.recordingUrl`, `recording.transcription`, `recording.chat_history`.
+`disposition_reason`, `conversion_status`, `total_credits`, `recordingUrl`,
+`transcription`, `chat_history`, `logfile_url`. `disposition_reason` and
+`post_call` are written by the post-call model: its conclusions, not evidence of
+what happened on the call.
 Call types: inbound, outbound, outbound-api, outbound-scheduled, outbound-test,
 agent-test.
 
 ## Reading the raw call log
 
-The raw execution log (agent process log — different from
-`recording.transcription`, which is the conversation transcript) is not
-readable from the harness; ask the user for its error and warning lines when
-the transcript does not explain a fault. Logs are kept 7 days; a very recent
-call may not have one yet.
+The raw execution log (agent process log, different from `transcription`,
+which is the conversation transcript) is read by `analyze_calls`, which looks at
+how the call ended in the log. Logs are kept 7 days; a very recent call may not
+have one yet, and an older one has none left.
 
 ## Live queues (ongoing calls)
 
