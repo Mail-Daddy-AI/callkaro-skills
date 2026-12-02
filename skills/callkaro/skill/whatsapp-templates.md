@@ -1,0 +1,62 @@
+# WhatsApp Message Templates
+<!-- graph-summary: Create, list, edit and delete WhatsApp message templates with ck whatsapp templates / template-create / template-edit / template-delete or the MCP tools. A JSON spec is checked deterministically first (dry run), then saved to Meta; status is checked later. Covers the spec format, variables and examples, buttons, click tracking, limits and common rejections. -->
+
+Templates live in the account's Meta WhatsApp Business Account. Creating one **submits it to Meta for review**
+(status `PENDING`; later `APPROVED` or `REJECTED`). The CLI/MCP don't wait: list templates later to see the outcome.
+
+## Commands
+
+```bash
+ck whatsapp templates [--status APPROVED|PENDING|REJECTED] [--json]
+ck whatsapp template-create order_update.json --dry-run        # checks only, sends nothing
+ck whatsapp template-create order_update.json                  # checks, then saves to Meta
+ck whatsapp template-create promo.json --header-file ./banner.png   # IMAGE/VIDEO/DOCUMENT header
+ck whatsapp template-edit <templateId> changes.json [--dry-run] [--name <n>] [--yes]
+ck whatsapp template-delete <templateId> --name <templateName> [--yes]
+```
+
+`template-create` always runs the deterministic checks first and only a clean spec is sent. Every problem is listed at
+once (with the field it is about), so fix them all and run again. `--dry-run` stops after the checks.
+
+## The spec
+
+```json
+{
+  "name": "order_update",
+  "category": "UTILITY",
+  "language": "en_US",
+  "header": { "type": "TEXT", "text": "Order {{1}} update", "example": "A123" },
+  "body": { "text": "Hi {{1}}, your order {{2}} ships today.", "examples": ["Asha", "A123"] },
+  "footer": "Thanks for shopping",
+  "buttons": [
+    { "type": "QUICK_REPLY", "text": "Stop" },
+    { "type": "URL", "text": "Track order", "trackClicks": true, "destination": "https://shop.example.com/o/{{1}}" },
+    { "type": "PHONE_NUMBER", "text": "Call us", "phone_number": "+919876543210" }
+  ]
+}
+```
+
+- **name**: lowercase letters, numbers, underscores (`order_update`). Fixed once created. **language**: `en_US` (default) or `en`.
+- **category**: `UTILITY` or `MARKETING`. Meta may recategorise a template it thinks is marketing.
+- **body** (required, ≤1024 chars): variables are `{{1}}`, `{{2}}`… with no gaps. Give an example for **every** variable, as an
+  array in variable order or an object `{"1": "Asha"}`.
+- **header** (optional): `TEXT` (≤60 chars, at most one variable `{{1}}`, not at the start or end, needs `example`), or
+  `IMAGE`/`VIDEO`/`DOCUMENT` with a sample-media handle (the CLI makes it from `--header-file`; MCP can't upload files).
+- **footer** (optional, ≤60 chars, no variables).
+- **buttons** (≤10; ≤2 URL, ≤1 phone; keep quick replies together; text ≤25 chars):
+  - `QUICK_REPLY`: `text`.
+  - `URL` static: a full `url`. Dynamic: one `{{1}}` in `url` plus an `example` full URL.
+  - `URL` with **click tracking**: `"trackClicks": true` and the real `destination` (may contain one `{{1}}`). The template's button
+    points at the CallKaro redirect, and clicks show in `ck whatsapp template-clicks`.
+  - `PHONE_NUMBER`: `phone_number` with country code.
+
+## Rules of thumb
+- Don't put a variable at the very start or end of a text line, and don't use a line that is only variables.
+- Use realistic example values; Meta rejects templates whose examples look like placeholders.
+- Utility templates must be about a transaction the customer made; promotional content belongs in `MARKETING`.
+- Editing sends an approved template back to review and Meta limits edits; prefer creating a new template.
+  (The dashboard has template editing switched off for the same reason.) Deleting is permanent and Meta blocks reusing the name for a while.
+
+## MCP
+`list_whatsapp_templates`, `create_whatsapp_template` (`template`, optional `dryRun`), `edit_whatsapp_template` and
+`delete_whatsapp_template` (both ask for confirmation). The same checks run first.

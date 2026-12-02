@@ -95,6 +95,7 @@ Topic key -> open this node:
 | `functions` | object[] | `[]` | 6, 15 |
 | `knowledges` | ObjectId[] | `[]` | vars |
 | `msg_while_executing_knowledge_base` | string[] | `[]` | vars |
+| `knowledge_base_config` | object | `{}` | [knowledge-bases.md](../../knowledge-bases.md) |
 | `postcall` | object[] | `[]` | llm |
 | `postcallmodel` | enum | `"callkaro/krishna-2.5"` | llm |
 | `post_call_strategy` | object | per-bucket default | llm |
