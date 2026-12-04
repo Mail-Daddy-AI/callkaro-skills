@@ -103,7 +103,10 @@ The document is the source of truth for BOTH the script and the test suite.
    every non-happy branch the doc mentions · what counts as a conversion.
    Ask only about genuine gaps — don't re-ask what the doc already answers.
 3. **Build the agent** (flow below), feeding that sheet into the
-   script and function steps. Quote mandated sentences verbatim into the prompt.
+   script and function steps. First read the platform defaults for the agent's type
+   and language, filtered to the keys you need (`ck defaults --type <t> --language <l>
+   --fields <keys>`), per [voice-agents/create-update.md](voice-agents/create-update.md),
+   and keep those defaults unless the document or user specifically asks otherwise. Quote mandated sentences verbatim into the prompt.
 4. **Derive the test suite from the doc**: one `ck sim` test per branch, using
    the branch library in [voice-agents/regression.md](voice-agents/regression.md) as the
    checklist of branches the doc must cover (a PRD usually names the happy path
@@ -116,6 +119,11 @@ The document is the source of truth for BOTH the script and the test suite.
 **"Build me an agent for X"** (no document)
 1. Settle the requirements (goal, language, persona, flow, data to capture, integrations),
    then pick the type and language.
+   Before creating anything, read the platform defaults for that type and language
+   with filters, only the keys you need (`ck defaults --type <t> --language <l>
+   --fields <keys>`; MCP `get_agent_defaults`), per
+   [voice-agents/create-update.md](voice-agents/create-update.md), and use those
+   defaults unless the user specifically asks for something different. Voice agents only.
 2. Write the script per [voice-agents/prompts.md](voice-agents/prompts.md); never ship a first draft.
 3. Add post-call variables and conversion rules, then the functions
    ([voice-agents/functions.md](voice-agents/functions.md); code rules in

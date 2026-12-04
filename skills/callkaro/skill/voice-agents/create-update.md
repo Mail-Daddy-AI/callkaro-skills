@@ -1,5 +1,5 @@
 # Creating & Updating Agents
-<!-- graph-summary: Create, update, export and import agents with the ck CLI: the validation contract, a safe type-0 starter template, version-level versus agent-level patches, and cloning. -->
+<!-- graph-summary: Create, update, export and import agents with the ck CLI: reading the platform defaults for the scenario first (ck defaults, filtered), the validation contract, a safe type-0 starter template, version-level versus agent-level patches, and cloning. -->
 
 ## Create
 
@@ -7,6 +7,44 @@
 fields (the server splits them). `name` is required; `versionName` defaults to
 `v1`. **The new agent is immediately published** (its first version becomes the
 published version for its language).
+
+### First, read the platform defaults for this scenario
+
+Before assembling `agent.json` for a **voice** agent (not chat agents), look up
+the platform default config for the type and language you chose. It is what
+new agents start from in the dashboard (LLM, voice, transcriber, call settings
+and so on), so honour it instead of guessing.
+
+Ask for only what you need; never pull the whole config:
+
+```bash
+ck defaults                                              # which type+language combos have a default (no values)
+ck defaults --type basic --language hi                   # key names in that default (no values)
+ck defaults --type basic --language hi --fields llm_model,voice_configuration,transcriber
+```
+
+- Types: `basic advanced multi_prompt pathways`; languages: `en hi kn ta te mr gu bn ml`.
+  MCP: `get_agent_defaults` with the same `type`, `language`, `fields`.
+- Pick the keys relevant to the request from the key list, then fetch just those
+  with `--fields`. Use `--fields all` only when you truly need everything.
+- "No platform default" is a normal answer: create uses the built-in defaults, so
+  rely on the backend as described below.
+- **Use the platform defaults unless the user specifically says otherwise.**
+  Do not swap in a different LLM, voice, transcriber or call setting because you
+  think it is better; change a default only when the user asks for that specific
+  thing (a named voice, a different model, a longer silence timeout, and so on).
+  The one exception is the **voice**, which you choose by gender: if the agent's
+  persona gender (stated by the user, or declared in the script) differs from the
+  default voice, pick a voice of the right gender with `ck voices --gender ...`
+  (same provider and language where possible), per
+  [voice-and-transcriber.md](voice-and-transcriber.md). Keep the default voice when its
+  gender already fits.
+  The script, persona, functions and post-call fields are the agent's own content,
+  not defaults, so write those as the task requires.
+- Copy returned values unchanged into the payload. Models or providers the
+  account cannot use are already left out. A voice you change (by gender or at the
+  user's request) and any transcriber you change at the user's request still need a
+  check with `ck voices` / `ck transcribers`.
 
 ### From-scratch validation contract
 
