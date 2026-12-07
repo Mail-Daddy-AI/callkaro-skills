@@ -4,7 +4,7 @@
 Usage: python build_sow.py SPEC.json [--out FILE.pdf]
 Needs: reportlab (pip install reportlab). Fonts, logo and layout live in ../assets.
 
-Layout replicates the reference SoW (Yes Madam v2.0): Letter page, Carlito type,
+Layout replicates the reference SoW (Yes Madam v2.0): A4 page, Liberation Sans type,
 cover page, Table of Contents, "Purpose" page, then one section per page start with a
 navy-header striped table. See ../references/spec_format.md for the spec.
 """
@@ -16,39 +16,42 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (BaseDocTemplate, Flowable, Frame, KeepTogether, PageBreak, PageTemplate,
                                 Paragraph, Spacer, Table, TableStyle)
+from reportlab.platypus import Image
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas as rl_canvas
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONTS = os.path.join(ROOT, 'assets', 'fonts')
 LOGO = os.path.join(ROOT, 'assets', 'logo.png')
-W, H = 612, 792
-LM, RM_X = 68, 569          # text frame: x 68 -> 569
-TABLE_W = 470               # tables run 68 -> 538
+W, H = 595.28, 841.89       # A4
+MARGIN = 62.36              # 22 mm each side -> 166 mm content width
+LM, RM_X = MARGIN, W - MARGIN
+TABLE_W = RM_X - LM         # tables span the full content width
 TXT, GREY, BLUE, NAVY, RULE, STRIPE = (HexColor(c) for c in ('#222222', '#6B7280', '#2E6DA4', '#1B2A4A', '#D9DCE1', '#F4F5F7'))
 
 
 def fonts():
     for n in ('Regular', 'Bold', 'Italic', 'BoldItalic'):
-        pdfmetrics.registerFont(TTFont(f'Carlito-{n}', os.path.join(FONTS, f'Carlito-{n}.ttf')))
+        pdfmetrics.registerFont(TTFont(f'LiberationSans-{n}', os.path.join(FONTS, f'LiberationSans-{n}.ttf')))
         pdfmetrics.registerFont(TTFont(f'Fallback-{n}', os.path.join(FONTS, f'Fallback-{n}.ttf')))
-    pdfmetrics.registerFontFamily('Carlito', normal='Carlito-Regular', bold='Carlito-Bold', italic='Carlito-Italic', boldItalic='Carlito-BoldItalic')
+    pdfmetrics.registerFontFamily('LiberationSans', normal='LiberationSans-Regular', bold='LiberationSans-Bold', italic='LiberationSans-Italic', boldItalic='LiberationSans-BoldItalic')
     pdfmetrics.registerFontFamily('Fallback', normal='Fallback-Regular', bold='Fallback-Bold', italic='Fallback-Italic', boldItalic='Fallback-BoldItalic')
 
 
-_CARLITO = None
+_BASEMAP = None
 SYMBOL = {'→': '→', '←': '←', '≥': '≥', '≤': '≤', '≈': '≈', '≠': '≠'}  # drawn with the Symbol font
 DING = {'✓': '3', '✔': '3', '✗': '7'}
 
 
 def _cmap():
-    global _CARLITO
-    if _CARLITO is None:
-        _CARLITO = set(pdfmetrics.getFont('Carlito-Regular').face.charToGlyph)
-    return _CARLITO
+    global _BASEMAP
+    if _BASEMAP is None:
+        _BASEMAP = set(pdfmetrics.getFont('LiberationSans-Regular').face.charToGlyph)
+    return _BASEMAP
 
 
 def rich(text):
-    """Escape, apply **bold** / *italic*, and route glyphs Carlito lacks (₹ → ≥ ✓ …) to fallback fonts."""
+    """Escape, apply **bold** / *italic*, and route glyphs Liberation Sans lacks (₹ → ≥ ✓ …) to fallback fonts."""
     t = str(text).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
     t = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', t)
     t = re.sub(r'(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])', r'<i>\1</i>', t)
@@ -72,17 +75,17 @@ def rich(text):
 
 
 def S(name, **kw):
-    base = dict(fontName='Carlito-Regular', textColor=TXT, fontSize=10, leading=12)
+    base = dict(fontName='LiberationSans-Regular', textColor=TXT, fontSize=10, leading=12)
     base.update(kw)
     return ParagraphStyle(name, **base)
 
 
 ST = {
-    'h': S('h', fontName='Carlito-Bold', fontSize=15, leading=18, textColor=BLUE),
+    'h': S('h', fontName='LiberationSans-Bold', fontSize=15, leading=18, textColor=BLUE),
     'body': S('body', fontSize=10.5, leading=13, spaceAfter=9),
     'cell': S('cell'),
-    'cellb': S('cellb', fontName='Carlito-Bold'),
-    'hdr': S('hdr', fontName='Carlito-Bold', textColor=HexColor('#FFFFFF')),
+    'cellb': S('cellb', fontName='LiberationSans-Bold'),
+    'hdr': S('hdr', fontName='LiberationSans-Bold', textColor=HexColor('#FFFFFF')),
     'toc': S('toc', fontSize=11, leading=13),
 }
 
@@ -111,13 +114,13 @@ class TocLine(Flowable):
         return aw, 21.5
 
     def draw(self):
-        c = self.canv; right = 519 - LM
-        c.setFont('Carlito-Regular', 11); c.setFillColor(TXT)
+        c = self.canv; right = 514 - LM
+        c.setFont('LiberationSans-Regular', 11); c.setFillColor(TXT)
         t = self.text; pg = str(self.page)
         c.drawString(0, 6, t); c.drawRightString(right, 6, pg)
-        x0 = pdfmetrics.stringWidth(t, 'Carlito-Regular', 11) + 1
-        x1 = right - pdfmetrics.stringWidth(pg, 'Carlito-Regular', 11) - 1
-        dot = pdfmetrics.stringWidth('.', 'Carlito-Regular', 11)
+        x0 = pdfmetrics.stringWidth(t, 'LiberationSans-Regular', 11) + 1
+        x1 = right - pdfmetrics.stringWidth(pg, 'LiberationSans-Regular', 11) - 1
+        dot = pdfmetrics.stringWidth('.', 'LiberationSans-Regular', 11)
         n = int((x1 - x0) / dot)
         c.drawString(x1 - n * dot, 6, '.' * n)
 
@@ -130,7 +133,7 @@ def cell_flowables(content, bold=False, header=False):
     gap = dict(spaceAfter=4.5)
     for b in blocks:
         if isinstance(b, dict) and 'bullets' in b:
-            st = ParagraphStyle('bl', parent=ST['cell'], leftIndent=22, bulletIndent=5, bulletFontName='Carlito-Bold', bulletFontSize=11, **gap)
+            st = ParagraphStyle('bl', parent=ST['cell'], leftIndent=22, bulletIndent=5, bulletFontName='LiberationSans-Bold', bulletFontSize=11, **gap)
             items += [(x, st, '\u2022') for x in b['bullets']]
         elif isinstance(b, dict) and 'numbered' in b:
             st = ParagraphStyle('nl', parent=ST['cell'], leftIndent=13, firstLineIndent=-13, **gap)
@@ -178,26 +181,28 @@ def paras(items):
 
 class Doc(BaseDocTemplate):
     def __init__(self, path, spec, pages=None):
-        super().__init__(path, pagesize=(W, H), leftMargin=LM, rightMargin=W - RM_X, topMargin=72, bottomMargin=792 - 722,
+        super().__init__(path, pagesize=(W, H), leftMargin=LM, rightMargin=W - RM_X, topMargin=72, bottomMargin=70,
                          title=f"Scope of Work — {spec['cover']['client']}", author=spec['cover'].get('prepared_by', 'CallKaro AI'))
         self.spec = spec; self.pages = pages or {}; self.found = {}; self.total_pages = None
-        fr = Frame(LM, 792 - 722, RM_X - LM, 722 - 72, leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
+        fr = Frame(LM, 70, RM_X - LM, H - 72 - 70, leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
         self.addPageTemplates([PageTemplate(id='main', frames=[fr], onPage=self.decor)])
 
     def decor(self, c, doc):
         cv = self.spec['cover']
         c.saveState()
-        c.drawImage(LOGO, 459.5, H - 35.35 - 16.5, 16.5, 16.5, mask='auto')
-        c.setFont('Carlito-Bold', 10.5); c.setFillColor(NAVY); c.drawString(480, H - 47.2, 'CallKaro AI')
-        c.setStrokeColor(RULE); c.setLineWidth(0.5); c.line(LM, H - 738, RM_X, H - 738)
+        c.drawImage(LOGO, 454.5, H - 35.35 - 16.5, 16.5, 16.5, mask='auto')
+        if cv.get('client_logo'):  # optional client logo, top-left on every page (path to PNG)
+            lw, lh = ImageReader(cv['client_logo']).getSize(); c.drawImage(cv['client_logo'], LM, H - 35.35 - 22, 22 * lw / lh, 22, mask='auto')
+        c.setFont('LiberationSans-Bold', 10.5); c.setFillColor(NAVY); c.drawString(475, H - 47.2, 'CallKaro AI')
+        c.setStrokeColor(RULE); c.setLineWidth(0.5); c.line(LM, 54, RM_X, 54)
         foot = cv.get('footer') or f"Scope of Work · {cv['client']} · Prepared by {cv.get('prepared_by', 'CallKaro AI')} · {cv.get('classification', 'Confidential')}"
-        c.setFont('Carlito-Regular', 8); c.setFillColor(GREY); c.drawString(LM, H - 754.3, foot)
+        c.setFont('LiberationSans-Regular', 8); c.setFillColor(GREY); c.drawString(LM, 37.7, foot)
         total = self.pages.get('_total', '?'); n = str(doc.page)
         parts = [('Page ', 9, GREY), (n, 11, TXT), (' of ', 9, GREY), (str(total), 11, TXT)]
-        x = 519 - sum(pdfmetrics.stringWidth(t, 'Carlito-Regular', s) for t, s, _ in parts)
+        x = 514 - sum(pdfmetrics.stringWidth(t, 'LiberationSans-Regular', s) for t, s, _ in parts)
         for t, s, col in parts:
-            c.setFont('Carlito-Regular', s); c.setFillColor(col); c.drawString(x, H - 755.3, t)
-            x += pdfmetrics.stringWidth(t, 'Carlito-Regular', s)
+            c.setFont('LiberationSans-Regular', s); c.setFillColor(col); c.drawString(x, 36.7, t)
+            x += pdfmetrics.stringWidth(t, 'LiberationSans-Regular', s)
         c.restoreState()
 
     def afterFlowable(self, fl):
@@ -223,15 +228,15 @@ class Cover(Flowable):
                 size -= 1   # shrink long client / subtitle lines to fit the page
             c.setFont(font, size); c.setFillColor(col); c.drawCentredString(cx, y(ty) - size * 0.33, s)
         line(220.5)
-        text(242, 'SCOPE OF WORK', 'Carlito-Bold', 11, TXT)
-        text(279, cv['client'], 'Carlito-Bold', 36, BLUE)
-        text(317, cv['subtitle'], 'Carlito-Italic', 13, TXT)
+        text(242, 'SCOPE OF WORK', 'LiberationSans-Bold', 11, TXT)
+        text(279, cv['client'], 'LiberationSans-Bold', 36, BLUE)
+        text(317, cv['subtitle'], 'LiberationSans-Italic', 13, TXT)
         line(346.5)
-        text(383, 'Prepared by', 'Carlito-Italic', 11, TXT)
-        text(401, cv.get('prepared_by', 'CallKaro AI'), 'Carlito-Bold', 13, TXT)
-        text(440, cv.get('confidential_line') or f"Confidential — For {cv['client']} Use Only", 'Carlito-Italic', 10, GREY)
-        text(456, cv['date'], 'Carlito-Regular', 10, GREY)
-        text(470, f"Version {cv.get('version', '1.0')}", 'Carlito-Regular', 9, GREY)
+        text(383, 'Prepared by', 'LiberationSans-Italic', 11, TXT)
+        text(401, cv.get('prepared_by', 'CallKaro AI'), 'LiberationSans-Bold', 13, TXT)
+        text(440, cv.get('confidential_line') or f"Confidential — For {cv['client']} Use Only", 'LiberationSans-Italic', 10, GREY)
+        text(456, cv['date'], 'LiberationSans-Regular', 10, GREY)
+        text(470, f"Version {cv.get('version', '1.0')}", 'LiberationSans-Regular', 9, GREY)
 
 
 def story(spec, pages):
@@ -252,6 +257,10 @@ def story(spec, pages):
             if blk.get('caption'): s += [Spacer(1, 8)] + paras(blk['caption'])
             s += [Spacer(1, 5), make_table(blk)]
         s += paras(sec.get('outro', []))
+        for j, img in enumerate(sec.get('images', [])):  # flow-chart slices: one per page, fit to frame
+            if j: s.append(PageBreak())
+            iw, ih = ImageReader(img).getSize(); k = min(TABLE_W / iw, 640 / ih)
+            s += [Spacer(1, 6), Image(img, iw * k, ih * k, hAlign='LEFT')]
     return s
 
 

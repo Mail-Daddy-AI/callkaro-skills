@@ -11,7 +11,8 @@
     "date": "4 November 2026",
     "version": "2.0",
     "confidential_line": "optional override of 'Confidential — For <client> Use Only'",
-    "footer": "optional override of the footer text"
+    "footer": "optional override of the footer text",
+    "client_logo": "optional path to a PNG, drawn top-left on every page (CallKaro logo stays top-right)"
   },
   "purpose": {
     "text": "paragraph (or list of paragraphs)",
@@ -39,10 +40,11 @@
 
 ## Rules
 - `sections` render in order, each on a new page, and feed the Table of Contents automatically. `title` is used verbatim in the TOC and heading.
-- **Columns**: `width` values are relative (they are scaled to the 470 pt table width; the `#` column takes `num_width`, default 25). `bold: true` makes a column bold (used for the first label column). `numbered: true` adds the auto `#` column (1, 2, 3…); leave it off for FAQs.
+- **Columns**: `width` values are relative (they are scaled to the content width (A4, 22 mm margins = 166 mm); the `#` column takes `num_width`, default 25). `bold: true` makes a column bold (used for the first label column). `numbered: true` adds the auto `#` column (1, 2, 3…); leave it off for FAQs.
 - **Cells** are a string or a list of blocks. A block is a paragraph string, `{"bullets": [...]}` (large round bullets, hanging indent) or `{"numbered": [...]}` (1. 2. 3. with hanging indent). Every row needs exactly one value per column.
-- **Inline markup** in any text: `**bold**`, `*italic*`. Curly quotes and the characters ₹ → ← ≥ ≤ ✓ are handled (the renderer routes glyphs Carlito lacks to fallback fonts).
+- **Inline markup** in any text: `**bold**`, `*italic*`. Curly quotes and the characters ₹ → ← ≥ ≤ ✓ are handled (the renderer routes glyphs Liberation Sans lacks to fallback fonts).
 - `intro` and optional `outro` are lists of paragraphs before/after the table. A section may instead carry several tables via `"tables": [{"caption": "...", columns, rows, numbered}, ...]`.
+- `images`: optional list of PNG paths on a section (e.g. flow-chart slices), rendered after the tables, one per page, scaled to fit. Use for a Section 1 that is a chart instead of a table (see sow_standard.md).
 - `purpose.details` defaults to Client / Prepared by / Date when omitted.
 - Defaults: `prepared_by` "CallKaro AI", `classification` "Confidential", `version` "1.0".
 

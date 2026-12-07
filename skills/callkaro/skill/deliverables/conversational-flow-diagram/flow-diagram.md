@@ -1,4 +1,4 @@
-# Flow Diagram — bot flow as PNG or HTML (extract and confirm)
+# Flow Diagram — bot flow as PNG, HTML or PDF (extract and confirm)
 <!-- graph-summary: Make a hand-drawn-style bot flow diagram (one PNG or one self-contained HTML) from an agent JSON, SoW/PRD/BRD, sample flow or prompt: when to use it, questions to ask, input modes and reading an agent JSON, then confirming the outline. Needs no ck login. -->
 
 Standalone deliverable (no `ck` login needed). Continue with [House style, build and deliver](flow-diagram-style-and-render.md) once the outline is confirmed. Turns an agent JSON, SOW/PRD/BRD, a sample flow, or a plain prompt into a colourful, hand-drawn-style bot flow diagram on a plain white background. The output is exactly ONE file in the format the user picks: a PNG image or a self-contained HTML page. Do NOT share an .excalidraw file, a .md file, an SVG, a .json file, or any other file. Everything is generated and rendered inside the sandbox. Never open, upload to, or depend on excalidraw.com or any other external website, and never upload the user's documents anywhere.

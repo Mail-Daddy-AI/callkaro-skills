@@ -1,5 +1,5 @@
 # SoW Generator — client BRD to the standard Scope of Work PDF
-<!-- graph-summary: Turn a client BRD, PRD, script or description into the standard CallKaro Scope of Work PDF (cover, contents, Purpose, then Flow, Variables, Dispositions, Guardrails, Rebuttals, Objection Handling, FAQs). Workflow, writing rules and the PDF build command. Needs no ck login. -->
+<!-- graph-summary: Turn a client BRD, PRD, script or description into the standard CallKaro Scope of Work PDF (cover, contents, Purpose, then Flow, Variables, Dispositions, Guardrails, Rebuttals, Objection Handling, optional Calling Logic / KPI / API / Reporting, FAQs). Workflow, writing rules and the PDF build command. Needs no ck login. -->
 
 Standalone deliverable (no `ck` login needed). Paths below are relative to the `callkaro` skill folder. Converts whatever the client sent (BRD, PRD, call scripts, sample conversations, emails, spreadsheets, agent JSON, or just a description) into one standardised Scope of Work PDF. The layout, colours, fonts, logo and page furniture are fixed in a bundled renderer, so every client gets an identical-looking document. Your job is the part that changes per client: reading their material and writing precise, testable content for the standard sections.
 
@@ -19,6 +19,8 @@ Standalone deliverable (no `ck` login needed). Paths below are relative to the `
    Needs `reportlab` (`pip install reportlab`). Run it from the `callkaro` skill folder or use absolute paths.
 6. **Check the result**: open the PDF (render pages to images if you can), confirm no clipped text, sensible page breaks, TOC page numbers match, special characters (₹ → ≥) render, and the cover reads correctly. Fix the spec and rebuild if not.
 7. **Deliver** the PDF, plus a short note: the section list, any TBC items needing client confirmation, and the assumptions you made. Offer the natural next steps: a flow diagram ([flow diagram](../conversational-flow-diagram/flow-diagram.md)) or a QA test workbook ([QA test workbook](../voicebot-qa-testbook/overview.md)) built from this SoW.
+
+For change requests to an existing SoW and the longer 11-section layout (Calling Logic, KPIs, API, Reporting, FAQ categories, flow-chart Section 1), see the last sections of [references/sow_standard.md](references/sow_standard.md).
 
 ## Writing rules that keep SoWs usable
 
