@@ -67,17 +67,31 @@ async function updateCrmRecord(context) {
     parameters: { lead_id: context.call_metadata.lead_id ?? null },
     success: false,
     response: null,
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
+    apis_called: []
   };
   try {
     if (context.post_call.interested !== undefined) {
-      const res = await axios({
-        method: "POST", url: "https://api.example.com/leads",
-        headers: { Authorization: `Bearer ${x_secrets["CRM_API_TOKEN"]}` },
-        data: { lead_id: functionLog.parameters.lead_id, interested: context.post_call.interested },
-        timeout: 10000
-      });
-      functionLog.response = res.data;
+      const endpoint = "https://api.example.com/leads";
+      const apiLog = { endpoint, status_code: null, success: false, response: null };
+      try {
+        const res = await axios({
+          method: "POST", url: endpoint,
+          headers: { Authorization: `Bearer ${x_secrets["CRM_API_TOKEN"]}` },
+          data: { lead_id: functionLog.parameters.lead_id, interested: context.post_call.interested },
+          timeout: 10000
+        });
+        apiLog.status_code = res.status;
+        apiLog.success = true;
+        apiLog.response = res.data;
+        functionLog.response = res.data;
+      } catch (error) {
+        apiLog.status_code = error.response?.status ?? null;
+        apiLog.response = error.response?.data ?? error.message;
+        throw error;
+      } finally {
+        functionLog.apis_called.push(apiLog);
+      }
     }
     functionLog.success = true;
   } catch (error) {
@@ -96,8 +110,14 @@ async function updateCrmRecord(context) {
 - **Writable:** `conversion_status`, `disposition_reason`, `next_call_scheduled`,
   `post_call.<field>`, `post_call_detail.<field>` (`{value, comment}`), `functions_called`.
 - **Logging is mandatory.** Push one entry to `context.functions_called` in a `finally`, with exactly
-  `name, parameters, success, response, timestamp` and no other fields. The whole body is in
-  `try/catch/finally`.
+  `name, parameters, success, response, timestamp` and no other fields except `apis_called`. The
+  whole body is in `try/catch/finally`.
+- **Log every HTTP request in `apis_called`.** One entry per request, with exactly `endpoint` (URL
+  without query string), `status_code` (`null` when no response came back), `success` and `response`
+  (body, or the error message). Start it as `{ endpoint, status_code: null, success: false,
+  response: null }`, fill it after the request and push it in a `finally`, so failures are recorded
+  too. Never put headers, tokens or `x_secrets` values in it. Leave `apis_called` out when the
+  function makes no HTTP request. Monitor counts API calls and failed endpoints from these entries.
 - Pre-imported: `axios`, `moment` (use `moment.tz(...)`), `_` (lodash), `console`, `sendEmail`,
   `x_secrets`. Use `context.call_metadata`, not `context.metadata`.
 - Forbidden: `require()`, `process`/`process.env`, `__dirname`, `eval`/`Function`, `fs`,
