@@ -1,10 +1,21 @@
 # Outbound Phone Number Strategies
-<!-- graph-summary: Outbound phone number strategies (Rolling Strategy in the dashboard): an ordered list of up to 10 numbers with working hours, days and daily limits that an agent dials from instead of one outbound number; how each call picks its number, the fallback to the outbound number, ck outbound-strategies commands, assigning to agents, and the rule that edits apply to every agent on the strategy. -->
+<!-- graph-summary: Outbound phone number strategies (Rolling Strategy in the dashboard): an ordered list of up to 10 numbers with working hours, days and daily limits that an agent dials from instead of one outbound number; how each call picks its number, the super strategy every agent without its own uses, the fallback to the outbound number, ck outbound-strategies commands, assigning to agents, and the rule that edits apply to every agent on the strategy. -->
 
 A strategy is a saved, ordered list of the account's own numbers. An agent on a
 strategy picks its caller ID per call from that list instead of always using its
 single outbound number. Use it to spread volume across numbers (less spam
 flagging) and to reach a lead from a different number on each retry.
+
+## Which strategy a call uses
+
+1. The agent's **own strategy** (`phoneNumberStrategyId`), if it has one.
+2. Otherwise the account's **super strategy**, if one is set.
+3. Otherwise the agent's **outbound number**.
+
+The super strategy is set once on the account, not written onto agents, so
+every agent without its own strategy, and every agent created later, uses it.
+Only one strategy can be super; setting another replaces it. The super strategy
+can't be deleted until it is removed from super.
 
 ## How each call picks a number
 
@@ -49,8 +60,11 @@ After every number has called the lead, `endOfStack` decides:
 | `ck outbound-strategies update <strategyId> [flags]` | Change only what you pass; the rest is kept. Applies to **every agent on it**. |
 | `ck outbound-strategies assign <strategyId> --agents <ids>` | Exactly these agents (others on it are taken off). |
 | `ck outbound-strategies assign <strategyId> --add <ids> / --remove <ids>` | Add or take off agents, keeping the rest. An agent is on one strategy at most, so adding moves it off any other. |
-| `ck outbound-strategies delete <strategyId> [--yes]` | Delete. Its agents go back to their outbound number. |
-| `ck agents set-outbound-strategy <agentId> --strategy <strategyId>` / `--clear` | Put one agent on a strategy, or take it off. |
+| `ck outbound-strategies delete <strategyId> [--yes]` | Delete. Its agents go back to the super strategy, or their outbound number if none is set. Refused for the super strategy: clear it first. |
+| `ck outbound-strategies super` | Show the current super strategy. |
+| `ck outbound-strategies super <strategyId> [--yes]` | Make it the super strategy. Asks before replacing the current one; `--yes` skips that. |
+| `ck outbound-strategies super --clear` | Remove the super strategy; those agents go back to their outbound number. |
+| `ck agents set-outbound-strategy <agentId> --strategy <strategyId>` / `--clear` | Put one agent on a strategy, or take it off (it then uses the super strategy, if set). |
 
 Flags on `create` / `update`:
 - `--numbers` — comma-separated number ids or phone numbers, in dialling order
@@ -64,7 +78,8 @@ Flags on `create` / `update`:
 
 MCP has the same through `get_outbound_phone_number_strategy_info`,
 `create_or_update_outbound_phone_number_strategy`,
-`assign_outbound_phone_number_strategy` and
+`assign_outbound_phone_number_strategy`,
+`set_super_outbound_phone_number_strategy` and
 `delete_outbound_phone_number_strategy`; an agent's strategy is its
 agent-level `phoneNumberStrategyId` (also settable with
 `ck agents update <agentId> --set '{"phoneNumberStrategyId":"<id>"}'`).
@@ -81,4 +96,6 @@ ck outbound-strategies assign <strategyId> --add <agentId>
 
 Before editing or deleting a strategy, check `ck outbound-strategies list` for
 the agents on it and confirm with the user: the change hits all of them at once,
-including live ones.
+including live ones. The same goes for setting or replacing the super strategy:
+`list` marks the current one `(super)`, and changing it moves every agent
+without its own strategy at once.
