@@ -1,5 +1,5 @@
 # Calls — placing, history, live queues
-<!-- graph-summary: Place a single call (use --test while iterating), list, get and export call history with filters, read raw call logs, and inspect live call queues. -->
+<!-- graph-summary: Place a single call (use --test while iterating), list, get and export call history with filters (up to 1,000 calls per list, export for more or for transcripts), the API rate limits, read raw call logs, and inspect live call queues. -->
 
 ## Place a single call
 
@@ -36,6 +36,37 @@ Filters (shared by `list` and `export`, all comma-separable):
 
 Export writes CSV locally; if the dataset is too large the server says so — re-run
 with `--email` and it's mailed instead. There is **no call delete** — by design.
+
+### How many calls one request returns
+
+- `ck calls list --limit <n>` returns **one page of at most 1,000 calls**: the
+  newest ones that match the filters. The server cuts a larger `--limit` down to
+  1,000, and there is no page flag. Without `--json` the last line
+  (`N of TOTAL calls`) shows how many match in all.
+- **Up to 100** calls come back in full. **Above 100**, each call leaves out its
+  five large fields to keep the response small: the transcript
+  (`transcription`), `chat_history`, `configuration`, `in_call_variables` and
+  `post_call_detail`. Everything else is there: numbers, agent, version,
+  duration, hangup and disposition reasons, credits, recording URL, `post_call`
+  values, `call_metadata` and `functions_called`.
+- So: ask for up to 1,000 when you need those summary fields, and keep
+  `--limit` at 100 or less when you need the transcripts in the same response.
+- For more than 1,000 calls, or transcripts for more than 100, use
+  **`ck calls export`** (add `--include-chat` for transcripts), not repeated
+  `list` or `get` calls. One request returns up to **5,000** calls as CSV. Above
+  5,000 the server refuses the direct download (the CLI says "Export too
+  large"): re-run with `--email` and the whole file is mailed, with no row limit.
+- Narrow first with `--start`/`--end`, `--agent`, `--hangup` and the other
+  filters; for counts and rates use [analytics](analytics.md) instead of
+  downloading calls and counting them.
+
+### Rate limits
+
+Every `ck calls …` command (list, get, export, logs, make) counts toward
+**20 requests a minute**. That is 20 at once, then one more every 3 seconds.
+`list` has no page flag, so repeating it returns the same newest calls again:
+change the filters (for example the date range) or use `export`. The limits for all command groups, and what to do on
+a 429, are in [How to Work](INSTRUCTIONS.md) under "Rate limits".
 
 Useful JSON fields on a call: `name` (type), `from`, `to`, `agent.name`,
 `versionId.versionName`, `call_duration` (s), `hangup_reason`,

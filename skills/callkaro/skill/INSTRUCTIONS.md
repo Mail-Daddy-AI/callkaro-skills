@@ -89,6 +89,32 @@ Which prompt type? (full guidance: [voice-agents/prompts.md](voice-agents/prompt
   because the HTTP call returned 200.
 - Emergency brake for runaway dialing: `ck ongoing pause` (then investigate).
 
+### Rate limits
+
+The API limits requests **per minute, per command group, per client IP address**:
+
+| Command group | Limit |
+|---|---|
+| `ck calls`, `ck analytics`, `ck batches`, `ck kpi` (they read call and report data) | 20 requests a minute |
+| Every other group (`ck agents`, `ck chat-agents`, `ck contacts`, `ck sim`, …) | 50 requests a minute |
+
+- Each group has its own allowance: using up `ck calls` does not block
+  `ck agents`.
+- The allowance is a burst, then a steady refill: 20 at once, then one every
+  3 seconds (for the 50 groups, one every 1.2 seconds).
+- It is counted per IP address, so it is **shared** with your other sessions and
+  with everyone on the same office network. Leave room; do not plan to use all
+  of it.
+- Most commands are one request; a few make two or three.
+- Over the limit the API answers **429** with "Too many requests. Please try
+  again in N seconds." Wait that long and retry once. Never retry in a tight
+  loop, and never run commands in parallel to go faster: both only extend the
+  wait.
+- Plan the work to need few requests: one filtered `list` (up to 1,000 calls), one `export`, or one
+  `ck analytics` command instead of one request per item. For calls, see
+  "How many calls one request returns" in [calls.md](calls.md).
+- The MCP tools have the same two limits, counted per API key.
+
 ## 5. Standard playbooks
 
 **"Here's the PRD / BRD / PDF — build this bot"** (the most common real ask)
