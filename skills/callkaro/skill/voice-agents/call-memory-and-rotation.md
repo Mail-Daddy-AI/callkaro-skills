@@ -39,7 +39,7 @@ enabled. The newest earlier call is `x_call_history[0]`; the list is empty on a 
 
 Traps:
 - **Test calls get no history.** A dashboard test call has no real contact. Verify with a real call
-  to a number that has a previous call, or with a simulation-free manual check of the function code.
+  to a number that has a previous call, or with a manual check of the function code.
 - **An empty list is normal.** Always handle `[]`; never index `[0]` without checking.
 - **The current call is excluded.** Do not expect the call in progress.
 - **Personal data.** Never send the whole list (or any transcript) to an external service; send only

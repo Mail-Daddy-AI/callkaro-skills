@@ -7,7 +7,7 @@
     {
       "name": "callkaro",
       "source": "./",
-      "description": "CallKaro voice-AI skill pack — lets Claude build agents, run simulations, place calls, and manage batch campaigns through the `ck` CLI. Also ships SoW PDF, QA test workbook and flow-diagram skills."
+      "description": "CallKaro voice-AI skill pack — lets Claude build agents, test them with QA Suites, place calls, and manage batch campaigns through the `ck` CLI. Also ships SoW PDF, QA test workbook and flow-diagram skills."
     }
   ]
 }

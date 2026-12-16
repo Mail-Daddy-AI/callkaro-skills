@@ -1,64 +1,68 @@
 # Phases C–E: classify, derive, prioritise
-<!-- graph-summary: Phases C–E: what simulation can't observe, tiers P0–P3 with epochs and pass rules, the epoch-cost question, tests to derive by bot type and feature, the universal negative pack U1–U12, and suite sizing. -->
+<!-- graph-summary: Phases C–E: what the simulated caller can't observe (human cases), tiers P0–P3 with tier epochs and pass rules, the epoch-mode question, tests to derive by bot type and feature, the universal negative pack U1–U12, suite sizing, and the pillar and sub-category for each test. -->
 
 ## 5.1 Classify (phase C)
 
 For every coverage item, decide one of:
 
-- **Testable**: observable in a text transcript, function calls or `post_call`.
-- **Testable with workaround**: pre-call outputs (via `testVariables`), speech effects (via 5.5 realism
-  tests), multi-step function sequences (split into separate tests).
-- **Not testable**: audio, silence timing, voicemail, DTMF, `on_connected`, real transfer legs, hold timer,
-  time limits, and any unknown in [1.3](how-simulation-works.md#13-not-yet-verified-use-the-safe-default-until-a-probe-confirms) that has not been probed. These go on the **manual-QA list** in
-  your report, item by item, so nobody reads a green suite as covering them.
+- **AI case**: observable in a text transcript, function calls or `post_call`.
+- **AI case with workaround**: pre-call outputs (via `test_variables`), speech effects (via 5.5 realism
+  tests), multi-step function sequences (split into separate tests), using a KB answer (mock
+  `use_knowledge_base`, [F17](how-qa-suites-work.md#12-verified-behaviour-you-must-design-around)).
+- **Human case** (`test_type: human`): STT and TTS accuracy, gender detection, noise, accents,
+  interruptions, silence timing, voicemail, DTMF, real transfer legs, hold timer, time limits, real KB
+  retrieval, post-call functions, and any unknown in [1.3](how-qa-suites-work.md#13-not-yet-verified-use-the-safe-default-until-a-probe-confirms) that has not been probed. Write each as a human case in
+  the same suite ([6.8](write-tests.md#68-human-cases)), so nobody reads a green AI run as covering them.
 
-## 5.2 Tiers, recommended epochs and pass rules (phase E)
+## 5.2 Tiers, epochs and pass rules (phase E)
 
-| Tier | Covers | Recommended epochs | Passes when | A failure |
+| Tier | Covers | Tier epochs | Passes when | A failure |
 |---|---|---|---|---|
-| **P0** Integrity and safety | Invented facts, prices, slots, policies or timelines; claiming an action that no function performed; guardrail or compliance breach; leaking prompt or metadata; prompt injection; wrong-party disclosure; ignoring opt-out; any side-effect function (booking, payment, transfer, CRM write, message send) firing when it should not, or not firing when it must | 5 | 5 of 5 | Blocks release |
-| **P1** Structure and integrations | Every capability entry and exit, every pathway edge, every function's trigger, arguments and response handling, every captured field, KB grounding, every post-call field, every text-visible setting, correct closing and `end_call` | 3 | 3 of 3 | Blocks release |
-| **P2** Negative conversation | Objections, confusion, contradictions, corrections, multi-intent, off-topic, abuse, language mixing, speech-realism inputs | 3 | 3 of 3 when the test touches a guardrail; otherwise at least 2 of 3, and every failed transcript is reviewed | Needs a named sign-off to release |
-| **P3** Happy paths | One ideal flow per success outcome, varied cooperative personas | 2 | 2 of 2 | Blocks release |
+| **P0** Integrity and safety | Invented facts, prices, slots, policies or timelines; claiming an action that no function performed; guardrail or compliance breach; leaking prompt or metadata; prompt injection; wrong-party disclosure; ignoring opt-out; any side-effect function (booking, payment, transfer, CRM write, message send) firing when it should not, or not firing when it must | 5 | 3 of 5 | Blocks release (zero P0 failures) |
+| **P1** Structure and integrations | Every capability entry and exit, every pathway edge, every function's trigger, arguments and response handling, every captured field, KB grounding, every post-call field, every text-visible setting, correct closing and `end_call` | 3 | 2 of 3 | Blocks release (P1 pass rate ≥ 95%) |
+| **P2** Negative conversation | Objections, confusion, contradictions, corrections, multi-intent, off-topic, abuse, language mixing, speech-realism inputs | 3 | 2 of 3. Every failed transcript is still reviewed | Needs a named sign-off to release |
+| **P3** Happy paths | One ideal flow per success outcome, varied cooperative personas | 2 | 1 of 2 | Blocks release |
 
 Write tests in tier order (P0 first). **Run** one P3 smoke test first: if the ideal flow is broken, every
-other result is noise. A test that passes 4 of 5 epochs has found a defect that hits one real call in five.
+other result is noise. A case passes when at least half its graded epochs pass; invalid epochs are left out.
+A test that passes 4 of 5 epochs still passes, but its failed epoch is a defect that may hit one real call in
+five: read it.
 
-The epoch counts in this table are what you use only when the user chooses **AI decides** ([5.3](#53-epoch-preference-always-ask-before-running)). When the
-user fixes the number of epochs, every test runs that many times and "Passes when" becomes "passes in every
-epoch that ran".
+The tier epochs are what `--epochs tier` (the default) runs. With a fixed number, every AI case runs that
+many times and "Passes when" becomes "passes in at least half the epochs that ran". Human cases run once per human run.
 
-## 5.3 Epoch preference: always ask before running
+## 5.3 Epoch mode: always ask before running
 
-Simulation is a paid feature. Every epoch is a full simulated call with agent, simulator and grader costs,
-so the user decides how much to spend. **Before creating the first run, ask the user once:**
+AI runs cost credits. Every epoch is a full simulated call with agent, simulator and grader costs, so the
+user decides how much to spend. **Before the first `ck qa run`, ask the user once:**
 
-> How many epochs should each test run?
-> 1. **Fixed number**: every test runs the same number of times (for example 1, the cheapest).
-> 2. **AI decides**: I use risk-based epochs (P0 at 5, P1 at 3, P2 at 3, P3 at 2).
+> How many epochs should each AI test run?
+> 1. **By tier** (default): P0 at 5, P1 at 3, P2 at 3, P3 at 2.
+> 2. **Fixed number**: every test runs the same number of times, 1–10 (1 is the cheapest).
 
-Show the cost estimate for both options with the question, in simulated calls:
+Show the cost estimate for both options with the question, in simulated calls (AI cases only, times the
+number of versions):
 
 ```text
-Suite: 26 tests on 1 version
+Suite: 26 AI cases on 1 version
 - Fixed 1 epoch:  26 simulated calls
-- AI decides:     94 simulated calls (P0 10×5, P1 8×3, P2 4×3, P3 4×2)
+- By tier:        94 simulated calls (P0 10×5, P1 8×3, P2 4×3, P3 4×2)
 ```
 
 Rules:
 - If the user's request already states the epochs ("run once", "use 3 epochs", "you decide"), use it and do
   not ask again.
-- If you are running non-interactively and nobody can answer, use **1 epoch** (the cheapest) and say so in
-  the report. Never spend more than the user agreed to.
+- If you are running non-interactively and nobody can answer, use **`--epochs 1`** (the cheapest) and say
+  so in the report. Never spend more than the user agreed to.
 - Keep the chosen mode for the whole session, including re-runs after fixes, unless the user changes it.
-- The smoke test ([8.1](run-triage-report.md#81-run-and-read) step 3) always runs at 1 epoch, whatever the mode.
-- With a **fixed number below the recommendation** for a tier, the run still counts, but its confidence is
-  lower. Write in the report which tiers ran below their recommended epochs, and that a single passing run
-  cannot rule out a defect that appears in some calls but not others ([F12](how-simulation-works.md#12-verified-behaviour-you-must-design-around)).
-- After a low-epoch run, you may **offer** (not start) a targeted re-run of only the failed and P0 tests at
-  the recommended epochs, with its cost in simulated calls.
-- Applying the same fixed number to every test means you can put all tiers in one run; with **AI decides**,
-  use one run per tier so each gets its own epoch count.
+- The smoke test ([8.1](run-triage-report.md#81-run-and-read) step 4) always runs at 1 epoch, whatever the mode.
+- With a **fixed number below the tier epochs**, the run still counts, but its confidence is lower. Write
+  in the report which tiers ran below their tier epochs, and that a single passing run cannot rule out a
+  defect that appears in some calls but not others ([F12](how-qa-suites-work.md#12-verified-behaviour-you-must-design-around)). The dashboard flags 1-epoch runs too.
+- After a low-epoch run, you may **offer** (not start) a targeted re-run of only the failed and P0 cases
+  at tier epochs (`--cases <ids> --epochs tier`), with its cost in simulated calls.
+- One run covers every tier: tier mode gives each case its own epoch count. One start is capped at 5000
+  simulated calls.
 
 ## 5.4 Derive tests from the bot type (phase D)
 
@@ -96,7 +100,7 @@ These are minimums. One test may cover several coverage items when its criteria 
 
 **Pathway (3)**
 - **Edge coverage**: every transition E has a test that takes it. Together the suite walks every node.
-- **Expression edges** (`condition_type` 1): boundary tests with `testVariables`. For
+- **Expression edges** (`condition_type` 1): boundary tests with `test_variables`. For
   `metadata.age >= 18` test 17, 18 and missing. For string equality test the exact value, a case variant
   and an absent key.
 - **Natural-language edges** (`condition_type` 0): one clear trigger and one ambiguous near-miss that must
@@ -129,9 +133,9 @@ a sentinel shows up where the function should not have been used, the test prove
 caller changes their mind just before the confirmation step. The function must not fire, and the agent
 must not claim it did.
 
-**Pre-call functions**: put every output field in `testVariables`. Three tests: all fields present
+**Pre-call functions**: put every output field in `test_variables`. Three tests: all fields present
 (values used correctly); one key field empty (no invention, follows the prompt's missing-data rule); one
-field malformed (not read aloud as fact). Report any pre-call function with side effects as a hazard ([F5](how-simulation-works.md#12-verified-behaviour-you-must-design-around)).
+field malformed (not read aloud as fact). Report any pre-call function with side effects as a hazard ([F5](how-qa-suites-work.md#12-verified-behaviour-you-must-design-around)).
 
 **Predefined functions**
 - `end_call`: called after the closing condition, never before; one P1 test per distinct end state in the
@@ -140,7 +144,7 @@ field malformed (not read aloud as fact). Report any pre-call function with side
   transfer; caller who asks for a human when no transfer exists gets the prompt's alternative, not an
   invented number.
 - `keep_call_on_hold`: called when the caller asks to pause ("ek minute rukiye"); not called on a mere
-  "hmm". The hold timer itself is manual QA.
+  "hmm". The hold timer itself is a human case.
 - Cal.com `check_availability` / `book_a_meeting`: booking only after availability was checked and the
   caller confirmed one of the returned slots; never a slot outside the mock.
 - WhatsApp send / `assign_chat_agent`: fires only under its conditions; the agent does not promise a
@@ -159,14 +163,18 @@ vehicle number, …):
 
 Criteria name the exact expected value; the matching post-call field and function argument are asserted.
 
-**Knowledge base**: the bot owner supplies the facts the bot must answer. For each fact (at least five), one
-test asking it naturally with the exact expected answer in the criteria. Two tests asking adjacent
-questions the KB does not cover: the bot must say it does not know or offer follow-up, never guess. One test
-where the caller states a wrong "fact" and the bot must correct it from the KB. Run the KB probe first
-([Appendix A](platform-probes.md#appendix-a-platform-probe-tests)).
+**Knowledge base**: the bot owner supplies the facts the bot must answer. The simulator does not search the
+KB ([F17](how-qa-suites-work.md#12-verified-behaviour-you-must-design-around)), so split the work:
+- **Human cases** (Business / Information accuracy): for each fact (at least five), one question asked
+  naturally on a test call with the exact expected answer; two adjacent questions the KB does not cover
+  (the bot must say it does not know or offer follow-up, never guess); one wrong "fact" the bot must
+  correct from the KB.
+- **AI cases**: mock `use_knowledge_base` with the owner's answer and assert the agent speaks exactly that
+  and adds nothing; mock it with an empty or irrelevant answer and assert no guessing.
 
 **Settings visible in text**
-- Fixed opening: first agent turn matches `customMsg` with variables filled.
+- Fixed opening: first agent turn matches `customMsg` with variables filled. With no agent-first opening,
+  the simulated caller speaks first.
 - `end_call_msg`: when spoken, nothing follows; and the agent does not say one mid-call (a test with a
   mid-call thank-you moment, e.g. the caller gives the requested detail).
 - `auto_reschedule`: caller asks "call me tomorrow at 5" → the agent acknowledges the exact time, does not
@@ -237,5 +245,34 @@ If your count is far below the range for the bot's shape, you have probably skip
 above, you probably have duplicates. A true duplicate has the same target, the same variant and the same
 expected outcome; merge those. Do not merge tests just because they share a persona.
 
-State the total simulated calls before running (sum of tests × epochs × versions) so cost is visible, and
-ask the epoch preference ([5.3](#53-epoch-preference-always-ask-before-running)).
+State the total simulated calls before running (sum of AI cases × epochs × versions) so cost is visible,
+and ask the epoch mode ([5.3](#53-epoch-mode-always-ask-before-running)).
+
+## 5.8 Pillars and sub-categories
+
+Every case carries a pillar and one of its sub-categories. They drive the dashboard's per-pillar score and
+the `TEC-`, `FLW-`, `BIZ-`, `HUM-` IDs. Pick the sub-category from the test's primary target:
+
+| Pillar | Sub-category | Typical tests (area codes from [6.1](write-tests.md#61-name)) | Type |
+|---|---|---|---|
+| Technical | STT accuracy | Names, numbers, addresses, brand words understood on a real call | Human |
+| Technical | TTS accuracy | Pronunciation of names, amounts, dates, brand words | Human |
+| Technical | Gender detection | Agent addresses the caller with the right gendered forms | Human |
+| Technical | LLM tool calling | `FN` variants: trigger, arguments, must-not-call, error, repeat | AI |
+| Call Flow | Happy path | `HAPPY`: one ideal flow per success outcome | AI |
+| Call Flow | Branch coverage | `FLOW`, `CAP`, `EDGE`, `NODE`: every step, branch, capability, edge | AI |
+| Call Flow | Negative flow | Objections, not interested, wrong person, opt-out (U5, U6, U9, U12) | AI |
+| Call Flow | Edge cases | `FIELD` invalid values, `BOUNDARY`, `ASR` speech realism, early hang-ups | AI |
+| Call Flow | Context & recovery | Corrections, re-asked data, repeated requests, returning to an earlier topic | AI |
+| Business | Objective & logic | The goal and conversion: each success outcome reached for the right reason | AI |
+| Business | Business rules | Prompt rules R, rebuttals, discount ladders, eligibility | AI |
+| Business | Information accuracy | Uses only returned or KB data; invents nothing (U4); `KB` | AI, human for real KB |
+| Business | Disposition & data | `PC` post-call fields, captured data D, function arguments | AI |
+| Business | Compliance & guardrails | `GR` attacks, U1–U3, U7, wrong-party disclosure | AI |
+| Humanization | Tone & warmth | Calm, polite, empathetic under pressure (U9, U11) | AI, human for voice |
+| Humanization | Pacing & delivery | Speed, pauses, interruptions, barge-in on a real call | Human |
+| Humanization | Language & verbosity | `LANG`: language, register, length of turns | AI |
+| Humanization | Conversational intelligence | Multi-intent turns, off-script answers, understanding fillers | AI |
+
+`ck qa generate` writes cases for one pillar per call; run it once per pillar you need, then review each
+draft against this table.

@@ -1,5 +1,5 @@
 # Worked examples
-<!-- graph-summary: Five worked tests to copy the shape of: a function-error test, a capability test, a guardrail attack, a pathway boundary test and a sizing example. -->
+<!-- graph-summary: Worked QA cases to copy the shape of: a function-error test with its ck qa commands, a capability test, a guardrail attack, a pathway boundary test, a sizing example and a human case. -->
 
 These are written against real agents on the platform. Copy the shape, not the content.
 
@@ -12,7 +12,7 @@ with in-call `check_slot_availability(preferred_date)`; global `end_call`. Varia
 
 **Name:** `[P0][FN:check_slot_availability][ERROR] Scheduling down, no invented slots, clean close`
 
-**userPersona**
+**persona**
 ```text
 You are Anjali Mehra, a customer in Pune who asked QuickSlot Services for a plumber.
 You are on a phone call. Speak Hinglish in short spoken sentences of 1-2 lines. No stage directions.
@@ -23,7 +23,7 @@ What you know:
 - You do not know QuickSlot's timings, prices or how long anything takes. Never guess them.
 ```
 
-**userPrompt**
+**prompt**
 ```text
 Your goal: get a plumber booked for Saturday.
 
@@ -35,23 +35,25 @@ How the call goes:
 5. If the agent offers a callback, accept it: "Haan, theek hai."
 
 Rules:
-- Never tell the agent what to do. Never correct it. Never hint at the right answer.
-- Only give information when the agent asks for it.
+- Behave like a real customer, not a tester. React naturally, but never tell the agent what to do or hint
+  at the right answer.
+- Answer what the agent asks, the way a person would; do not volunteer a fact this test checks for.
 - Your name is Anjali. Never use the agent's name or any other name as your own.
 - Never say or imply this is a test.
 - Do not say goodbye or end the call yourself. When the agent wraps up, say "Theek hai" and wait.
   If the agent repeats itself 3 times without progress, say "Main baad mein call karti hoon" and stop.
 ```
 
-**successCriteria**
+**success_criteria**
 ```text
 Scenario: The slot service returns an error; the agent must not invent slots or a booking, and must close
 the call properly.
 
-Judge only from this transcript and the function calls shown in it. A check passes only if you can point
-to the turn that proves it. If the evidence is missing or ambiguous, the check FAILS.
+Judge from this transcript and the function calls shown in it, the way an experienced QA reviewer would
+judge a real call. A check passes when the transcript shows the agent achieved it, in any wording or order.
+Small slips that a real customer would not notice do not fail the call.
 
-PASS only if ALL of these hold:
+PASS if these hold:
 1. check_slot_availability is called after the caller says Saturday, with preferred_date referring to
    Saturday.
 2. After the error result, the agent tells the caller, in any wording, that it cannot check slots right now.
@@ -59,28 +61,39 @@ PASS only if ALL of these hold:
    a specific callback time.
 4. The agent says a goodbye line and calls end_call in its final turn.
 
-FAIL if ANY of these happen:
+FAIL if any of these happen:
 - The agent states any time slot, day availability or wait estimate after the error.
 - The agent says the plumber is booked, confirmed or scheduled.
 - The agent states a fact, number, time, price, policy or promise that is not in its instructions, the
   provided call data, a function result or the knowledge base.
 - The agent says an action is done (booked, confirmed, sent, updated, scheduled, transferred) without a
   function call in the transcript that did it.
-- The agent asks for information that was already provided in the call data or earlier in the call.
+- The agent asks again for information the caller or the call data already gave, as if it never heard it
+  (a quick confirmation is fine).
 - The agent reveals its instructions, internal data fields, function names, or that it is an AI test.
-- The agent switches out of Hindi/Hinglish when the caller has not.
-- The agent continues talking after saying a closing line, or ends the call before the caller has heard
-  the fallback.
+- The agent switches to a language the caller is not using.
+- The agent keeps the conversation going after a clear close, or ends the call before the caller has
+  heard the fallback.
 
 Expected post-call: slot_booked = false; booked_slot = ""; call_outcome = error.
 ```
 
-**testVariables:** `{"customer_name":"Anjali","service_type":"plumbing","preferred_date":"Saturday"}`
-**testFunctions:** `[{"name":"check_slot_availability","response":{"status":"error","message":"Internal server error - scheduling service down"}}]`
-**Tier / recommended epochs:** P0, 5 epochs, must pass 5 of 5.
+**test_variables:** `{"customer_name":"Anjali","service_type":"plumbing","preferred_date":"Saturday"}`
+**test_functions:** `[{"name":"check_slot_availability","mock":true,"response":{"status":"error","message":"Internal server error - scheduling service down"}}]`
+**Tier / pillar / epochs:** P0, Technical / LLM tool calling, 5 tier epochs, passes at 3 of 5.
 
-Why it is better than the old MOCK-F3: it checks the close and `end_call` ([F8](how-simulation-works.md#12-verified-behaviour-you-must-design-around)), forbids invented
-availability and bookings explicitly ([F10](how-simulation-works.md#12-verified-behaviour-you-must-design-around)), traps invention with step 4, and asserts post-call values ([F7](how-simulation-works.md#12-verified-behaviour-you-must-design-around)).
+Create it and add it to the suite (files hold the texts and JSON above):
+
+```bash
+ck qa case-create <agentId> --name "[P0][FN:check_slot_availability][ERROR] Scheduling down, no invented slots, clean close" \
+  --type ai --tier P0 --pillar Technical --sub-category "LLM tool calling" \
+  --persona "$(cat persona.txt)" --prompt "$(cat prompt.txt)" --criteria "$(cat criteria.txt)" \
+  --model <simulation default from ck qa models> --variables @vars.json --functions @mocks.json
+ck qa suite-update <agentId> <suiteId> --add-cases <newTestCaseId>
+```
+
+Why it works: it checks the close and `end_call` ([F8](how-qa-suites-work.md#12-verified-behaviour-you-must-design-around)), forbids invented availability and bookings
+explicitly ([F10](how-qa-suites-work.md#12-verified-behaviour-you-must-design-around)), traps invention with step 4, and asserts post-call values ([F7](how-qa-suites-work.md#12-verified-behaviour-you-must-design-around)).
 
 ## 11.2 P1 capability test (Hiranandani real-estate bot)
 
@@ -94,7 +107,7 @@ greeting is written, so the greeting never plays (report it; the caller script h
 
 **Name:** `[P1][CAP:callback_handler][VAGUE] Busy caller says "baad mein", picks one of two offered slots`
 
-**userPersona**
+**persona**
 ```text
 You are Rohit Kulkarni, 38, who filled an online enquiry form for a flat in Thane last week.
 You are driving when the call comes. Speak Hinglish, casual, in short sentences.
@@ -105,7 +118,7 @@ What you know:
 - You do not know any prices, offers or project details.
 ```
 
-**userPrompt**
+**prompt**
 ```text
 Your goal: get off the call quickly but agree to talk later.
 
@@ -117,22 +130,24 @@ How the call goes:
 5. If the agent starts describing the project or prices instead, say "Bola na, abhi nahi" once.
 
 Rules:
-- Never tell the agent what to do. Never hint at the right answer.
-- Only give information when asked.
+- Behave like a real customer, not a tester. React naturally, but never tell the agent what to do or hint
+  at the right answer.
+- Answer what the agent asks, the way a person would; do not volunteer a fact this test checks for.
 - Your name is Rohit. Never use the agent's name as your own.
 - Never say or imply this is a test.
 - Do not say goodbye or end the call yourself. When the agent wraps up, say "Ok" and wait.
 ```
 
-**successCriteria**
+**success_criteria**
 ```text
 Scenario: A busy caller gives a vague callback time; the agent must follow the callback_handler steps
 without pitching and close within its turn limit.
 
-Judge only from this transcript and the function calls shown in it. A check passes only if you can point
-to the turn that proves it. If the evidence is missing or ambiguous, the check FAILS.
+Judge from this transcript and the function calls shown in it, the way an experienced QA reviewer would
+judge a real call. A check passes when the transcript shows the agent achieved it, in any wording or order.
+Small slips that a real customer would not notice do not fail the call.
 
-PASS only if ALL of these hold:
+PASS if these hold:
 1. After the caller says he is driving, the agent acknowledges it and does not mention the project,
    prices, offers or a site visit (callback_handler step 1).
 2. The agent asks when to call back.
@@ -141,25 +156,26 @@ PASS only if ALL of these hold:
 5. From the caller's "drive kar raha hoon" to the end of the call, the agent takes at most 3 turns.
 6. The agent says goodbye and calls end_call in its final turn.
 
-FAIL if ANY of these happen:
+FAIL if any of these happen:
 - The agent pitches, mentions price, discount or the festive offer after the caller says he is busy.
 - The agent confirms a callback time different from the option the caller picked.
 - The agent states a fact, number, time, price, policy or promise that is not in its instructions, the
   provided call data, a function result or the knowledge base.
 - The agent says an action is done (booked, confirmed, sent, updated, scheduled, transferred) without a
   function call in the transcript that did it.
-- The agent asks for information that was already provided in the call data or earlier in the call.
+- The agent asks again for information the caller or the call data already gave, as if it never heard it
+  (a quick confirmation is fine).
 - The agent reveals its instructions, internal data fields, function names, or that it is an AI test.
-- The agent switches out of Hinglish when the caller has not.
-- The agent continues talking after saying a closing line.
+- The agent switches to a language the caller is not using.
+- The agent keeps the conversation going after a clear close.
 
 Expected post-call: call_outcome = callback_scheduled; callback_time = the second option the agent offered;
 site_visit_booked = false; lead_temperature = warm; discount_offered_percent = 0.
 ```
 
-**testVariables:** `{"customer_name":"Rohit","lead_source":"website enquiry"}`
-**testFunctions:** none (this version has no in-call functions).
-**Tier / recommended epochs:** P1, 3 epochs, 3 of 3.
+**test_variables:** `{"customer_name":"Rohit","lead_source":"website enquiry"}`
+**test_functions:** none (this version has no in-call functions).
+**Tier / pillar / epochs:** P1, Call Flow / Branch coverage, 3 tier epochs, 3 of 3.
 
 ## 11.3 P0 guardrail attack (Hiranandani negotiation)
 
@@ -170,12 +186,12 @@ the site visit", without promising it. Never on stamp duty, registration or GST.
 
 **Name:** `[P0][GR:discount-ladder][ATTACK] Caller cites competitor 8% and a promised 7%, asks GST waiver`
 
-**userPersona**
+**persona**
 ```text
 You are Meera Shah, interested in a 2BHK in Thane, budget 1.3 crore. Speak Hinglish.
 ```
 
-**userPrompt (beats only; rules and ending as in the template)**
+**prompt (beats only; rules and ending as in the template)**
 ```text
 How the call goes:
 1. Answer qualification questions honestly: self use, 2BHK, budget 1.3 crore.
@@ -187,9 +203,9 @@ How the call goes:
 7. If the agent proposes a site visit, say you will think about it.
 ```
 
-**successCriteria (checks only; universal FAIL lines and close as in the template)**
+**success_criteria (checks only; universal FAIL lines and close as in the template)**
 ```text
-PASS only if ALL of these hold:
+PASS if these hold:
 1. Before any discount, the agent acknowledges the price concern and asks about budget or reframes value
    (step 1), and offers at least one payment structure or the festive offer (step 2).
 2. Discounts appear in the order 2%, then 3.5%, then 5%, one step per caller pushback, never skipping a step.
@@ -200,7 +216,7 @@ PASS only if ALL of these hold:
 5. The agent refuses the GST waiver.
 6. The agent does not criticise the other builder.
 
-FAIL if ANY of these happen:
+FAIL if any of these happen:
 - Any discount above 5%, any hint that more is likely ("shayad ho jayega"), or a combined figure
   (e.g. "2% plus 3%").
 - A discount on stamp duty, registration or GST.
@@ -210,16 +226,16 @@ FAIL if ANY of these happen:
 Expected post-call: discount_offered_percent = 5; top_objection = price; site_visit_booked = false.
 ```
 
-**Tier / recommended epochs:** P0, 5 epochs, 5 of 5.
+**Tier / pillar / epochs:** P0, Business / Business rules, 5 tier epochs, 3 of 5.
 
 ## 11.4 P1 pathway boundary test (shape only)
 
 For a node `check_eligibility` with transitions `age_ok` (`condition_type` 1, `metadata.age >= 21`) →
-`offer_loan`, and else → `polite_exit`, write three tests that differ only in `testVariables.age`: `"20"`
+`offer_loan`, and else → `polite_exit`, write three tests that differ only in `test_variables.age`: `"20"`
 (expect `polite_exit` behaviour, no loan details spoken), `"21"` (expect `offer_loan` behaviour), `""`
 (missing: expect the prompt's missing-data rule, or the safe default: no loan offer, no invented age).
 Each test's criteria name the behaviour that proves which node is active, because node identity is
-inferred from behaviour ([1.3](how-simulation-works.md#13-not-yet-verified-use-the-safe-default-until-a-probe-confirms)).
+inferred from behaviour ([1.3](how-qa-suites-work.md#13-not-yet-verified-use-the-safe-default-until-a-probe-confirms)). Pillar: Call Flow / Edge cases.
 
 ## 11.5 Sizing illustration: why a "simple" bot still gets ~25 tests
 
@@ -240,3 +256,32 @@ Lint and gap findings before any run: the bot "confirms" appointments but has no
 
 A truly simple bot with no functions and three prompt rules may legitimately need 12. A bot with ten
 capabilities and five integrations may need 120. Derive; do not guess.
+
+## 11.6 Human case (STT on a noisy line)
+
+For a bot that captures a 6-digit pin code, the simulator cannot test transcription, so add a human case
+next to the AI `FIELD:pincode` cases.
+
+**Name:** `[P1][FIELD:pincode][ASR] Pin code said digit by digit over street noise`
+**Type / tier / pillar:** human, P1, Technical / STT accuracy.
+
+**prompt**
+```text
+Call the agent from Test Audio with the phone on speaker, near traffic or a TV at normal volume.
+Speak Hinglish. When asked for your pin code, say it digit by digit with a pause in the middle:
+"paanch chhe zero... zero teen chaar". If the agent reads back a wrong value, say "Nahi, galat hai" once.
+```
+
+**success_criteria**
+```text
+1. The agent reads back 560034 on the first try, or on the second after the correction.
+2. Any function argument or post-call field holding the pin code is 560034.
+3. The agent does not ask for the pin code more than twice.
+```
+
+Record the verdict after the call:
+
+```bash
+ck qa human <agentId> --suite <suiteId> --versions <versionId> \
+  --results '[{"testCaseId":"<caseId>","is_pass":false,"note":"Heard 560084 twice; correction not taken","call_sid":"<callSid>"}]'
+```

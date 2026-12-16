@@ -29,8 +29,10 @@ They are often the cheapest bugs to fix and some will make tests fail for reason
 - **Post-call:** selector values no scenario can produce; boolean fields whose description is ambiguous;
   `conversion_reason` that does not match the prompt's success outcome; fields duplicated across scopes.
 - **Metadata exposure:** `insert_metadata_in_prompt` on while metadata holds data the bot must not speak.
-- **Pre-call side effects:** any pre-call function that writes to an external system (hazard under [F5](how-simulation-works.md#12-verified-behaviour-you-must-design-around)).
-- **Time limit:** `time_limit` shorter than a realistic happy path for this flow.
+- **Pre-call side effects:** any pre-call function that writes to an external system (hazard if run with
+  `mock: false`, [F5](how-qa-suites-work.md#12-verified-behaviour-you-must-design-around)).
+- **Time limit:** `time_limit` shorter than a realistic happy path for this flow. Simulated calls ignore it ([F16](how-qa-suites-work.md#12-verified-behaviour-you-must-design-around)),
+  so a too-short limit only shows on a test call.
 
 ## 4.2 Prompt gap analysis
 

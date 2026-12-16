@@ -89,8 +89,8 @@ platform default; set `""` to suppress it entirely.
   person, and ending the call. **Explicitly say when the right action is to do
   nothing** — otherwise the agent invents something.
 - Train it like a new human hire: walk the call step by step.
-- After writing: **simulate** (../simulations/simulation-playbook.md) and fix every step where more
-  than one action was possible.
+- After writing: **test with a QA suite** ([QA Suites](../qa-suites/qa-suites-playbook.md)) and fix every
+  step where more than one action was possible.
 
 ## Language & persona conventions (Indian-language agents)
 

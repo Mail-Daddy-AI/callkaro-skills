@@ -1,6 +1,6 @@
 {
   "name": "callkaro",
-  "description": "Build and operate CallKaro voice AI agents from Claude Code via the `ck` CLI: create agents, write prompts, pick voices/transcribers, run simulations, place calls, schedule batch campaigns, and read analytics. Also includes standalone skills for the standard Scope of Work PDF, the QA test workbook (Excel) and conversational flow diagrams.",
+  "description": "Build and operate CallKaro voice AI agents from Claude Code via the `ck` CLI: create agents, write prompts, pick voices/transcribers, test them with QA Suites, place calls, schedule batch campaigns, and read analytics. Also includes standalone skills for the standard Scope of Work PDF, the QA test workbook (Excel) and conversational flow diagrams.",
   "version": "0.2.0",
   "author": {
     "name": "CallKaro"

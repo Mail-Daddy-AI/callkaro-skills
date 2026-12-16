@@ -2,7 +2,7 @@
 <!-- graph-summary: What a chat simulation run does, the verified facts C1–C12 (user speaks first, the 0000000000 test contact, mocks on by default and switchable off to run real code, nothing sent, 7/10 pass mark, grading failures), the Workflow-agent facts W1–W5 (code steps mocked by key, button taps, counters), the test case fields, ck chat-sim commands and MCP tools. Mandatory first read for chat tests. -->
 
 Read this before writing any chat test. It is the chat counterpart of
-[How simulation actually works](../simulations/how-simulation-works.md); the
+[How QA Suites actually work](../qa-suites/how-qa-suites-work.md); the
 voice facts do not carry over unless they are repeated here.
 
 ## What a run is

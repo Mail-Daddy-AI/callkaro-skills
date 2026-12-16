@@ -29,7 +29,8 @@ UNDERSTAND → PLAN → GATHER FACTS → BUILD → VERIFY → REPORT
    a listing or from the user.
 4. **Build** — follow the authoring order (§3 below).
 5. **Verify** — read back what you wrote (`ck agents get <id> --versions <vid>
-   --json`) and confirm the fields round-tripped; then simulate. A 200 response
+   --json`) and confirm the fields round-tripped; then test it (a QA suite for voice
+   agents, chat simulation for chat agents). A 200 response
    is NOT proof — some fields drop silently
    ([voice-agents/AGENT-VERSION-REFERENCE.md](voice-agents/AGENT-VERSION-REFERENCE.md) §18).
 6. **Report** — tell the user what exists now (ids, version names, what's
@@ -71,7 +72,7 @@ Which prompt type? (full guidance: [voice-agents/prompts.md](voice-agents/prompt
   `ck batches send-next-try/send-untriggered`. State what it costs/does, wait
   for a yes.
 - **Never edit a published version for an experiment** — create a new version,
-  simulate, then publish or A/B ([voice-agents/versions.md](voice-agents/versions.md)).
+  run its QA suite, then publish or A/B ([voice-agents/versions.md](voice-agents/versions.md)).
 - **Read-modify-write for object fields** (`voice_configuration`,
   `transcriber`, `capabilities`, …): fetch the current object, edit, send the
   whole thing back. A partial object erases the rest.
@@ -133,7 +134,8 @@ The document is the source of truth for BOTH the script and the test suite.
    and language, filtered to the keys you need (`ck defaults --type <t> --language <l>
    --fields <keys>`), per [voice-agents/create-update.md](voice-agents/create-update.md),
    and keep those defaults unless the document or user specifically asks otherwise. Quote mandated sentences verbatim into the prompt.
-4. **Derive the test suite from the doc**: one `ck sim` test per branch, using
+4. **Derive the test suite from the doc**: one QA test case per branch, in a
+   suite tied to the doc's ticket ([QA Suites](qa-suites/qa-suites-playbook.md)), using
    the branch library in [voice-agents/regression.md](voice-agents/regression.md) as the
    checklist of branches the doc must cover (a PRD usually names the happy path
    and a few edge cases — the library catches the ones it forgot: DND, wrong
@@ -158,16 +160,16 @@ The document is the source of truth for BOTH the script and the test suite.
 4. Assemble one agent.json per [voice-agents/create-update.md](voice-agents/create-update.md)
    (always include an `end` function) → `ck agents create --file agent.json`.
 5. Check it against [voice-agents/verify-and-review.md](voice-agents/verify-and-review.md), then run a
-   simulation suite ([simulations](simulations/simulation-playbook.md)) and iterate until PASS.
+   QA suite ([QA Suites](qa-suites/qa-suites-playbook.md)) and iterate until PASS.
 6. Publish, assign a number if it will really call, offer a `--test` call.
 
 **"My agent is doing X wrong"**
 1. Reproduce: `ck calls list --agent <id>` → `ck calls get <callId> --json`,
-   read the transcript; or run a simulation that triggers the behavior.
+   read the transcript; or run a QA test case that triggers the behavior.
 2. Locate the cause: contradictory prompt rules? missing path? wrong snippet?
    function description not triggering? transcriber mishearing (check the
    transcript's STT quality — see [voice-agents/voice-and-transcriber.md](voice-agents/voice-and-transcriber.md))?
-3. Fix in a NEW version with `--commit`, simulate the exact failing scenario,
+3. Fix in a NEW version with `--commit`, re-run the exact failing QA case (`ck qa run … --cases`),
    **then re-run the full test set** — a narrow fix often breaks a neighbouring
    branch. Branch library + audit checklist:
    [voice-agents/regression.md](voice-agents/regression.md).
