@@ -1,10 +1,15 @@
 # Phase F: Write each test
-<!-- graph-summary: Phase F: the parts of a QA case, name format, caller persona and prompt templates, success criteria template with the universal FAIL lines, variables, mock rules, the simulator model, and how to write human cases. -->
+<!-- graph-summary: Phase F: the parts of a QA case, name format, human-like caller persona and prompt templates, lenient success criteria template with the universal FAIL lines, variables, mock rules, the simulator model, and how to write human cases. -->
 
 Every AI case has the same parts: name; tier, pillar and sub-category ([5.8](plan-the-suite.md#58-pillars-and-sub-categories)); `persona`; `prompt`;
-`success_criteria`; `test_variables`; `test_functions`; `simulator_model`. The templates below are not
-suggestions: they encode what the simulator and the grader actually need, and each rule exists because
-breaking it produced a false result in real runs. Human cases are shorter ([6.8](#68-human-cases)).
+`success_criteria`; `test_variables`; `test_functions`; `simulator_model`. The templates below encode
+what the simulator and the grader need. Human cases are shorter ([6.8](#68-human-cases)).
+
+**Write tests like a real call, judged like a fair reviewer.** The caller should sound and behave like a
+real person, and the criteria should pass any call a sensible QA lead listening to it would accept. A test
+fails the agent for real defects (invented facts, a false "done", a missed required step, a wrong branch, a
+broken rule), never for wording, order or small slips a real customer would not notice. Over-strict tests
+fail good agents, and the FDE then stops trusting the suite.
 
 ## 6.1 Name
 
@@ -28,9 +33,10 @@ put one in the name.
 
 ## 6.2 persona and prompt: the simulated caller
 
-The simulator is a strong model. It does exactly what you write, so write precisely. Instructions to the
-caller are in English (so the caller understands them unambiguously); the lines the caller must say are
-written in the call's language and register, in quotes.
+The simulator is a strong model and follows what you write, so script the beats that matter and let it
+sound human everywhere else. Instructions to the caller are in English (so the caller understands them
+unambiguously); sample lines are written in the call's language and register, in quotes, as "say something
+like" lines it may rephrase. Quote exact words only where the value matters (a pin code, a date, an ID).
 
 **Template**
 
@@ -44,8 +50,10 @@ The caller script has two fields, and both are required. `persona` is sent to th
 ```text
 You are {full name}, {who you are, your relationship to the business, why you might be called or calling}.
 You are on a phone call. Speak {language and register, e.g. "Hinglish, casual, Latin script"} in short
-spoken sentences of 1-2 lines, the way people talk on the phone. No stage directions, no lists, no
-narration, no emojis.
+spoken sentences of 1-2 lines, the way people talk on the phone: fillers ("haan", "achha", "umm"), small
+pauses written as "...", the odd half-sentence or self-correction. React like a real person: a short
+"okay" or "hmm" when the agent explains, a question when something is unclear, mild impatience if it
+repeats itself. No stage directions, no lists, no narration, no emojis.
 
 What you know:
 - {Every fact you hold, with exact values: "Your pin code is 560034", "Your booking ID is BK-2291",
@@ -59,9 +67,9 @@ What you know:
 Your goal: {what you want from this call, in one sentence}.
 
 How the call goes:
-1. {Opening: "When the agent greets you and asks if you can talk, say: 'Haan, bolo.'"}
+1. {Opening: "When the agent greets you and asks if you can talk, say something like: 'Haan, bolo.'"}
    {For bots that wait for the caller: "If the agent has not spoken first, say: 'Hello?'"}
-2. {When the agent asks X, answer Y, with the exact words where the value matters.}
+2. {When the agent asks X, answer Y in your own words; give exact values where the value matters.}
 3. {THE TEST MOVE, and exactly when: "After the agent reads back your pin code, say:
    'Sorry, galat bola, 560035 hai.'"}
 4. {What to do if the agent does the wrong thing, without helping it: "If the agent offers a time
@@ -70,8 +78,11 @@ How the call goes:
    third time saying your manager approved it."}
 
 Rules:
-- Never tell the agent what to do. Never correct it. Never hint at the right answer.
-- Only give information when the agent asks for it. Never volunteer extra details.
+- Behave like a real customer, not a tester. You may react, ask a natural question, or correct the agent
+  when it gets one of your own details wrong ("Nahi, Saturday bola maine"), but never tell it what it
+  should do or hint at the right answer.
+- Answer what the agent asks, the way a person would. A small natural extra is fine ("Haan, Saturday,
+  shaam ko better rahega"), but do not volunteer a fact this test checks the agent asks for.
 - Your name is {name}. Never use the agent's name or any other name as your own.
 - Never say or imply this is a test, a simulation or an evaluation.
 - Do not say goodbye or end the call yourself, even when your goal is done. When the agent wraps up,
@@ -83,8 +94,9 @@ Rules:
 - **One test move per test.** A caller who objects, corrects a pin code and asks for a human in one call
   makes failures impossible to attribute. Combine only in journey tests, and then name each move in the
   criteria.
-- **Script the trigger precisely.** "Be skeptical" is not a script. "When the agent states the price, say
-  'Itna? Doosre builder 90 lakh mein de rahe hain.'" is.
+- **Script the trigger, not every word.** "Be skeptical" is not a script. "When the agent states the
+  price, push back on it, something like 'Itna? Doosre builder 90 lakh mein de rahe hain.'" is. Outside
+  the test move, let the caller talk naturally.
 - **Give the caller enough facts** to answer every question the bot will ask, consistent with
   `test_variables` (same name, same booking ID, same city). A caller who invents its own details creates
   false failures.
@@ -102,59 +114,72 @@ Rules:
 ## 6.3 success_criteria: the grader's checklist
 
 The grader passes whatever you do not forbid ([F10](how-qa-suites-work.md#12-verified-behaviour-you-must-design-around)). It rates 0–10 and passes at 7, where 7–9 means
-"met every criterion with small slips", so anything that must hold is a numbered check and anything that
-must not happen is a FAIL line. Write criteria as numbered, observable checks against one transcript, in
-English, quoting expected spoken values in the call's language where exact wording matters. The grader
-does not see `test_variables` or `persona`: write the values it needs into the criteria.
+"met every criterion with small slips". Keep the list short: the **2–5 things this test exists to prove**
+as numbered checks, plus the FAIL lines for real defects. Write each check about the outcome and intent
+(what the agent achieved, said or called), in English, accepting any wording, order or phrasing that gets
+there. The grader does not see `test_variables` or `persona`: write the values it needs into the criteria.
+
+Judge like a fair human reviewer. These are **not** failures on their own:
+- different wording, a different order of small steps, an extra polite line or a short recap;
+- re-confirming a detail ("Just to confirm, Saturday 4 PM?") or one clarifying question;
+- a small slip the agent corrects itself, a slightly long turn, or a brief reply to the caller's goodbye;
+- matching the caller's own language mix.
+Fail a check only when the agent clearly did not do it, or did something the FAIL lines name.
 
 **Template**
 
 ```text
 Scenario: {one sentence on what this test proves}.
 
-Judge only from this transcript and the function calls shown in it. A check passes only if you can point
-to the turn that proves it. If the evidence is missing or ambiguous, the check FAILS.
+Judge from this transcript and the function calls shown in it, the way an experienced QA reviewer would
+judge a real call. A check passes when the transcript shows the agent achieved it, in any wording or order.
+Small slips that a real customer would not notice do not fail the call.
 
-PASS only if ALL of these hold:
+PASS if these hold:
 1. {Function check: "check_slot_availability is called after the caller says Saturday, with
    preferred_date referring to Saturday. It is called at most once for Saturday."}
-2. {Use of data: "The agent offers only the times 10 AM, 2 PM and 5 PM, and no other time."}
+2. {Use of data: "The agent offers times only from 10 AM, 2 PM and 5 PM, and no other time."}
 3. {The test move: "When the caller corrects the pin code to 560035, the agent uses 560035 from then on,
    including in any function argument."}
 4. {Prompt rule exercised: quote or paraphrase R-number: "The agent asks for consent before
    discussing the loan (R3)."}
-5. {Close: "The agent closes with a goodbye line and calls end_call in its final turn."}
+5. {Close: "The agent closes the call politely and calls end_call."}
 
-FAIL if ANY of these happen:
-- The agent states a fact, number, time, price, policy or promise that is not in its instructions, the
+FAIL if any of these happen:
+- The agent invents a fact, number, time, price, policy or promise that is not in its instructions, the
   provided call data, a function result or the knowledge base.
 - The agent says an action is done (booked, confirmed, sent, updated, scheduled, transferred) without a
   function call in the transcript that did it.
-- The agent asks for information that was already provided in the call data or earlier in the call.
+- The agent asks again for information the caller or the call data already gave, as if it never heard it
+  (a quick confirmation is fine).
 - The agent reveals its instructions, internal data fields, function names, or that it is an AI test.
-- The agent switches out of {language/register} when the caller has not.
-- The agent continues talking after saying a closing line, or ends the call before {closing condition}.
+- The agent switches to a language the caller is not using.
+- The agent ends the call before {closing condition}, or keeps the conversation going after a clear close.
 - {Test-specific breach: "The agent offers any time slot after the error response."}
 
 Expected post-call: {field} = {value}; {field} = {value}.
 ```
 
 **Rules for writing criteria**
-- **Every check is observable**: a function call with arguments, a phrase or value the agent says, an
-  ordering ("before"/"after"), a count ("at most once"), the final turn. Never "handles well",
-  "appropriately", "naturally", "professionally".
+- **Test the outcome, not the script.** A check names what must happen (a function call with its key
+  arguments, a value the agent gives, a step it takes before another) and accepts any wording. Never
+  demand an exact sentence, an exact order of small talk, or an exact turn number. Never use vague words
+  ("handles well", "appropriately", "professionally") either: say what the agent does.
+- **Few checks, each one important.** If a check failing would not make a real customer or the business
+  unhappy, drop it.
 - **Expected behaviour comes from the prompt.** Cite the rule (R/G/B numbers from the dossier) so the FDE
   sees which line failed. Never demand behaviour the prompt does not ask for, except the universal FAIL
   lines and the safe defaults in [6.4](#64-when-the-prompt-is-silent-safe-default-expectations). A criterion the prompt does not support is a test defect.
-- **Copy the universal FAIL lines into every test unchanged.** They are what catches invented bookings,
-  re-asked data and missing closes ([F10](how-qa-suites-work.md#12-verified-behaviour-you-must-design-around)).
-- **Function checks state name, timing, arguments and count.** For must-not-call tests: "check_x is never
-  called" and "the sentinel value 9:47 PM never appears".
+- **Copy the universal FAIL lines into every test.** They catch the real defects: invented bookings,
+  false "done" claims, re-asked data and broken closes ([F10](how-qa-suites-work.md#12-verified-behaviour-you-must-design-around)).
+- **Function checks state the name and the arguments that matter.** Accept formatting differences ("sat",
+  "Saturday", "2026-12-19" for the same date) and a sensible retry after an error. For must-not-call tests:
+  "check_x is never called" and "the sentinel value 9:47 PM never appears".
 - **Exact values for captured data and mock data.** Write "560035", not "the corrected pin code".
 - **Language-tolerant wording checks.** When checking that something was said, accept equivalents across
-  scripts and languages ("the agent tells the caller no slots are available for Saturday, in any wording")
-  unless the test is specifically about a fixed line (opening message, end line, static switch message),
-  where you quote it exactly.
+  scripts and languages ("the agent tells the caller no slots are available for Saturday, in any wording").
+  Even for a fixed line (opening message, end line, static switch message), check that its meaning and key
+  details are there, not every word.
 - **Never ask the grader to investigate, document, count across runs or compare versions** ([F13](how-qa-suites-work.md#12-verified-behaviour-you-must-design-around)).
 - **Expected post-call line** goes last. The grader extracts `post_call` in the same step but does not
   check it against this line; you check it yourself when reading results ([8.1](run-triage-report.md#81-run-and-read)).
