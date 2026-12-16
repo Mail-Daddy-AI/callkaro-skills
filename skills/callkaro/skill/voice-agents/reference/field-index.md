@@ -54,7 +54,7 @@ Topic key -> open this node:
 | `filler_config` | object | `{}` | vars |
 | `agentMemory` | object | see [§14b](variables-memory-whatsapp.md) | vars |
 | `customPronunciations` | object | `{}` | vars |
-| `speakfirst` | object | `{value: 1, message_interruption: false}` | call |
+| `speakfirst` | object | `{value: 1, message_interruption: false}`; optional `call_initiation_follow_up` | call |
 | `speakfirst_inbound` | object | same | call |
 | `initial_pause_outbound` / `initial_pause_inbound` | int | `1` | call |
 | `silence_count` | int | `2` | call |

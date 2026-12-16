@@ -125,6 +125,9 @@ an agent.
 | Custom Message (inbound) | `speakfirst_inbound.customMsg` | Per agent/version (greeting in the version's language) |
 | Initial delay before AI speaks (inbound) | `initial_pause_inbound` | 1 (second) |
 | Allow initial message interruption (inbound) | `speakfirst_inbound.message_interruption` | Off |
+| Follow-up Message (outbound / inbound) | `speakfirst.call_initiation_follow_up.enabled` / `speakfirst_inbound.…` | Off. Turn on per use case |
+| Trigger Follow-up Message | `….call_initiation_follow_up.trigger` | `silent` (only if the user stays silent). Use `always` only when the opening is deliberately split in two |
+| Delay before follow-up message | `….call_initiation_follow_up.delay` | `silent`: 4–6 seconds. `always`: 1–2 seconds, never longer |
 | End Call Messages | `end_call_msg` | Per use case and agent/version (language) |
 
 ## Call settings
