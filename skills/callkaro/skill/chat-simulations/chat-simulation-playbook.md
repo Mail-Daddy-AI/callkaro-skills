@@ -2,8 +2,8 @@
 <!-- graph-summary: Entry point for testing a WhatsApp chat agent with simulations: which voice phases to reuse and what changes for chat, the chat test templates, the run-and-read order, and the release gate. -->
 
 Use this to build, run and read a simulation suite for a **chat agent**. The
-method is the same as the voice suite in
-[Simulations & Test Cases](../simulations/simulation-playbook.md); this page
+method is the same as the voice QA suite in
+[QA Suites & Test Cases](../qa-suites/qa-suites-playbook.md); this page
 lists what changes for chat. Read
 [How chat simulation works](how-chat-simulation-works.md) first, every time.
 
@@ -21,17 +21,17 @@ lists what changes for chat. Read
 
 | Phase | Reuse | What changes for chat |
 |---|---|---|
-| A. Profile | [profile-the-bot.md](../simulations/profile-the-bot.md) | Read `chatAgentSystemPrompt` (Basic) or the persona and flow steps (Advanced), `functions`, `followUpFunctions` and models. There are no pre-call variables, transcriber or voice settings. |
-| B. Lint | [lint-config-and-prompt.md](../simulations/lint-config-and-prompt.md) | Skip voice items (opening line, end-call, transfer, language switch by speech). Check every function description is a clear trigger, every `send_template` variable has a `varDescriptions` entry or is pinned in `varSources`, every media link is pinned or described, and the prompt says what to do when a function fails. |
-| C. Classify | [plan-the-suite.md](../simulations/plan-the-suite.md) | Manual-QA list: agent-first messages (C1), a filled CRM contact other than the shared `0000000000` test contact (C4), real side effects of sends and functions (C3), scheduled follow-ups, media the user sends. |
-| D–E. Derive, prioritise | [plan-the-suite.md](../simulations/plan-the-suite.md) | Same tiers and epoch question. Ask the user about epochs before running — runs cost credits (C12). |
+| A. Profile | [profile-the-bot.md](../qa-suites/profile-the-bot.md) | Read `chatAgentSystemPrompt` (Basic) or the persona and flow steps (Advanced), `functions`, `followUpFunctions` and models. There are no pre-call variables, transcriber or voice settings. |
+| B. Lint | [lint-config-and-prompt.md](../qa-suites/lint-config-and-prompt.md) | Skip voice items (opening line, end-call, transfer, language switch by speech). Check every function description is a clear trigger, every `send_template` variable has a `varDescriptions` entry or is pinned in `varSources`, every media link is pinned or described, and the prompt says what to do when a function fails. |
+| C. Classify | [plan-the-suite.md](../qa-suites/plan-the-suite.md) | Manual-QA list: agent-first messages (C1), a filled CRM contact other than the shared `0000000000` test contact (C4), real side effects of sends and functions (C3), scheduled follow-ups, media the user sends. |
+| D–E. Derive, prioritise | [plan-the-suite.md](../qa-suites/plan-the-suite.md) | Same tiers and epoch question. Ask the user about epochs before running — runs cost credits (C12). |
 | F. Write | below | The voice templates apply with the substitutions below. |
-| G. Self-review | [self-review.md](../simulations/self-review.md) | Plus: every custom function the scenario touches has a mock entry (C6), and any mock switched off is safe to run for real (C5). |
+| G. Self-review | [self-review.md](../qa-suites/self-review.md) | Plus: every custom function the scenario touches has a mock entry (C6), and any mock switched off is safe to run for real (C5). |
 | H. Run and read | below | Read results in the order below. |
 
 ## Writing a chat test
 
-- **Name**: `[P0] <capability> - <scenario>` as in [6.1](../simulations/write-tests.md#61-name).
+- **Name**: `[P0] <capability> - <scenario>` as in [6.1](../qa-suites/write-tests.md#61-name).
 - **user_persona**: who is messaging and how they write on WhatsApp — short
   messages, typos, Hinglish, emojis — when the real users do.
 - **user_prompt**: the user's goal, the beats in order, what they refuse or
@@ -91,7 +91,7 @@ ck chat-sim update <testCaseId> \
       blaming the agent.
    3. **Verdict**: `successRating` ≥ 7 is PASS; read `successFlaws` on every FAIL.
 5. Triage each failure to one owner (prompt, function, test) as in
-   [8.2](../simulations/run-triage-report.md#82-triage-every-failure-to-exactly-one-owner),
+   [8.2](../qa-suites/run-triage-report.md#82-triage-every-failure-to-exactly-one-owner),
    fix in a **new version** ([Chat agents → Versions](../chat-agents.md#versions)),
    and rerun old and new side by side before publishing.
 

@@ -2,7 +2,7 @@
 
 Teach Claude Code (or any AI coding agent) to build and operate
 [CallKaro](https://callkaro.ai) voice AI agents: create agents, write call
-scripts, pick voices and transcribers, run simulations, place calls, schedule
+scripts, pick voices and transcribers, test them with QA Suites, place calls, schedule
 batch campaigns, build workflows, manage CRM contacts, and read analytics — all through the `ck` CLI.
 
 ## Prerequisite
@@ -62,7 +62,8 @@ deliver them together with the CLI skill.
 | `skills/callkaro/skill/voice-agents/` | prompts, voice/STT, functions, creation, versions, call memory and voice rotation (`ck agents memory`, `ck agents voice-rotation`), and regression testing |
 | `skills/callkaro/skill/workflows.md` · `contacts.md` | workflow graphs and CRM contacts |
 | `skills/callkaro/skill/chat-agents.md` · `chat-agents-advanced.md` · `chat-agents-workflow.md` · `chat-simulations/` | chat agents (Basic, Advanced and Workflow types), and testing them with chat simulations (`ck chat-sim`) |
-| `skills/callkaro/skill/auth.md` · `numbers.md` · `outbound-strategies.md` · `calls.md` · `batches.md` · `simulations/simulation-playbook.md` · `analytics.md` | the rest of the platform |
+| `skills/callkaro/skill/qa-suites/` | testing voice agents with QA Suites (`ck qa`): profiling the bot, planning tiers and pillars, writing AI and human test cases, running suites and reading results |
+| `skills/callkaro/skill/auth.md` · `numbers.md` · `outbound-strategies.md` · `calls.md` · `batches.md` · `analytics.md` | the rest of the platform |
 
 ## Maintaining the skill graph
 

@@ -4,13 +4,13 @@
 Use when **building from a PRD/BRD** (this is the checklist that turns a spec
 into a test suite), auditing a live client agent, fixing a reported
 misbehaviour, or hardening an agent before it ships. The mechanics (export,
-patch, simulate) are in [create-update.md](create-update.md),
-[versions.md](versions.md) and [../simulations/simulation-playbook.md](../simulations/simulation-playbook.md) — this
+patch, test) are in [create-update.md](create-update.md),
+[versions.md](versions.md) and [../qa-suites/qa-suites-playbook.md](../qa-suites/qa-suites-playbook.md) — this
 file is **what to test** and **what each branch must do**.
 
 ## Branch library — every client agent needs these covered
 
-Write one simulation test case per branch. A prompt is not "done" until each
+Write one QA test case per branch, all in the suite for the client's ticket. A prompt is not "done" until each
 branch behaves correctly *and* terminal branches actually terminate.
 
 | Branch | Required behaviour |
@@ -43,8 +43,8 @@ branch behaves correctly *and* terminal branches actually terminate.
 ## Verification: two passes, always
 
 ```bash
-ck sim run <agentId> --tests <failingTestId> --versions <vid>   # 1. the exact failure
-ck sim run <agentId> --tests <allTestIds>   --versions <vid>    # 2. the FULL set
+ck qa run <agentId> --suite <suiteId> --versions <vid> --cases <failingCaseId>   # 1. the exact failure
+ck qa run <agentId> --suite <suiteId> --versions <vid>                           # 2. the FULL suite
 ```
 
 **A single-case pass is not a pass.** Narrow fixes routinely break a

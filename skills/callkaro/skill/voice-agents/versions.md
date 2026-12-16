@@ -215,8 +215,8 @@ ck agents clone-version <agentId> --versions <publishedVid> \
   --name "v2-discount-fix" --prompt-type <0-3> --language <code> --json
 # 3. read newVid from newVersion._id, then edit only the clone as needed
 ck agents update <agentId> --versions <newVid> --set @changes.json
-# 4. test it with simulations (see ../simulations/simulation-playbook.md) until PASS
-ck sim run <agentId> --tests <t1,t2> --versions <newVid>
+# 4. test it with the QA suite (see ../qa-suites/qa-suites-playbook.md) until PASS
+ck qa run <agentId> --suite <suiteId> --versions <oldVid>,<newVid>
 # 5. either flip over…
 ck agents publish <agentId> --versions <newVid>
 # …or A/B it against the incumbent:

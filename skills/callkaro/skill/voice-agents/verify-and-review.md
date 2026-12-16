@@ -4,7 +4,7 @@
 Run this after every create or update, before you publish. The field-level pre-flight checklist is
 [versioning-and-preflight.md](reference/versioning-and-preflight.md) §19. This file checks the other half: did
 the version do what the user asked, and are the functions right. Behaviour is then tested with
-[simulations](../simulations/simulation-playbook.md).
+[QA Suites](../qa-suites/qa-suites-playbook.md).
 
 Read the version back first: `ck agents get <agentId> --versions <vid> --json`.
 
