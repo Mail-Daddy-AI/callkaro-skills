@@ -90,7 +90,7 @@ phone numbers involved. Response must be `{ "data": { … } }`.
 
 ```json
 { "name": "crm", "url": "https://example.com/kpi", "method": "POST",
-  "headers": [{ "key_name": "X-Api-Key", "value": "<ask the user>" }],
+  "headers": [{ "key_name": "X-Api-Key", "value": "<user sets this in the dashboard>" }],
   "parameters": [{ "key_name": "phone_number", "value": "user_phone_number" }] }
 ```
 
