@@ -1,5 +1,5 @@
 # Reference: Variables, Filler, Call Memory, Voice Rotation & WhatsApp
-<!-- graph-summary: Field reference for variable formatting and sources, knowledge bases, filler, pronunciation, switchable languages/agents, call memory and voice rotation (agentMemory), and WhatsApp functions and chat-agent handoff. -->
+<!-- graph-summary: Field reference for variable formatting and sources, knowledge bases, filler, pronunciation, switchable languages/agents, call memory, voice rotation and live call context (agentMemory), and WhatsApp functions and chat-agent handoff. -->
 
 Part of the [version reference](../AGENT-VERSION-REFERENCE.md) (which document a field belongs to, topic map). Field index: [field-index.md](field-index.md).
 
@@ -56,10 +56,11 @@ real agent id.
 
 ---
 
-## 14b. Call memory & voice rotation — `agentMemory`
+## 14b. Call memory, voice rotation & live call context — `agentMemory`
 
-One object, two features. **The backend replaces `agentMemory` whole on update** — always send the
-complete object (or use `ck agents memory` / `ck agents voice-rotation`, which merge for you).
+One object, three features. **The backend replaces `agentMemory` whole on update** — always send the
+complete object (or use `ck agents memory` / `ck agents voice-rotation` / `ck agents live-context`,
+which merge for you).
 Playbook and commands: [call-memory-and-rotation.md](../call-memory-and-rotation.md).
 
 | Field | Type / default | Meaning |
@@ -75,8 +76,10 @@ Playbook and commands: [call-memory-and-rotation.md](../call-memory-and-rotation
 | `trigger.conditions[]` | `{source, field?, operator, value?}` | `source`: `post_call_variable` (needs `field`), `hangup_reason`, `call_duration`, `conversion_status`. `operator`: `equals`, `not_equals`, `empty`, `not_empty`, `eq`, `gt`, `gte`, `lt`, `lte`. `value` is not used with `empty` / `not_empty`. |
 | `voice_rotation_config.voices` | object[], `[]` (max 5) | Retry voices, each a complete voice configuration (same shape as `voice_configuration`, [§9](voice-and-transcriber-fields.md); copy it unchanged from `ck voices` - the backend does not check the model against the provider). Step 1 = `voices[0]`. |
 | `voice_rotation_config.on_exhausted` | `last` \| `primary` \| `cycle`, `last` | After the last voice: stay on it, go back to the primary voice, or restart from `voices[0]`. |
+| `live_context.enabled` | bool, `false` (absent in older versions) | Lets the customer's system send context into this version's live calls with `POST /call/context` (API key). Off = those calls answer 404. |
+| `live_context.mode` | `silent` \| `speak`, `silent` | When context arrives: `silent` uses it from the next reply; `speak` also tells the caller right away. A request's own `mode` overrides it. |
 
-Default value of the whole object in a new agent:
+Default value of the whole object in a new agent (`live_context` is added the first time the toggle is saved):
 `{"enabled_for_call":false,"call_filters":{"maxCalls":10,"onlyConnected":true,"maxDays":30,"additionalAgents":{"mode":"self","agentIds":[]},"includeTranscript":false},"voice_rotation_config":{"enabled":false,"trigger":{"mode":"instant_hangup"},"voices":[],"on_exhausted":"last"}}`.
 
 ---

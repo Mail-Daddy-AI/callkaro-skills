@@ -1,7 +1,7 @@
-# Call Memory & Voice Rotation
-<!-- graph-summary: Give an agent memory of earlier calls with the same contact (x_call_history in functions) and switch to a different voice on retries; fields, ck agents memory / voice-rotation commands, usage patterns and traps. -->
+# Call Memory, Voice Rotation & Live Call Context
+<!-- graph-summary: Give an agent memory of earlier calls with the same contact (x_call_history in functions), switch to a different voice on retries, and let the customer's system push context into a live call (POST /call/context); fields, ck agents memory / voice-rotation / live-context commands, usage patterns and traps. -->
 
-Both settings live in the version's `agentMemory` object. Field rules and defaults:
+All three settings live in the version's `agentMemory` object. Field rules and defaults:
 [variables-memory-whatsapp.md](reference/variables-memory-whatsapp.md) §14b. Function-code usage:
 [function-code.md](function-code.md). Prompt wording: [prompts.md](prompts.md).
 
@@ -92,16 +92,64 @@ Traps:
 - Only the voice changes: language, transcriber and script stay the same. Pick retry voices in the
   agent's language and keep the persona gender.
 
+## Live call context — "tell the agent something while the call is on"
+
+When `agentMemory.live_context.enabled` is `true`, the customer's own system can push information
+into a **live** call of this version through the public call API. Use it when a fact changes during
+the call: a payment just cleared, an order shipped, a KYC/OTP check finished elsewhere, or a
+supervisor wants to pass a hint. It is **off by default**; calls of a version with it off cannot be
+reached (the API answers 404).
+
+```bash
+ck agents live-context <agentId> --versions <vid>                        # show
+ck agents live-context <agentId> --versions <vid> --enable               # mode stays silent
+ck agents live-context <agentId> --versions <vid> --mode speak
+```
+
+| Flag | Field | Notes |
+|---|---|---|
+| `--enable` / `--disable` | `live_context.enabled` | Default off. Takes effect from the next call (a call in progress keeps the setting it started with). |
+| `--mode silent\|speak` | `live_context.mode` | `silent` (default): the context is added to the conversation and used from the agent's next reply; the caller is not interrupted. `speak`: the agent also tells the caller right away. |
+
+The context itself is sent by the customer's system with its API key, not by `ck`:
+
+```bash
+curl -X POST https://api.callkaro.ai/call/context \
+  -H "X-API-KEY: $CALLKARO_API_KEY" -H "Content-Type: application/json" \
+  -d '{"call_sid": "<call_sid>", "context": "Payment of Rs 4,999 received for order #A1023.", "mode": "speak"}'
+```
+
+| Body field | Required | Meaning |
+|---|---|---|
+| `call_sid` | one of the two | The call's id (returned when the call is created, and in webhooks). Always reaches the exact call. Preferred. |
+| `phone_number` | one of the two | The customer's number in any format (`+91 98765 43210`, `919876543210`, `9876543210`); reaches the account's latest live call with that number. |
+| `context` | yes | Up to 4000 characters, written as a fact for the agent. |
+| `mode` | no | `silent` / `speak`; overrides the version's mode for this request. |
+
+Answers: `200 {"status":"success","call_sid":"..."}`; `401` missing or invalid key; `400` bad body
+(no context, over 4000 characters, bad mode, neither `call_sid` nor `phone_number`); `404` the call
+has ended or the version has live context off. Docs: https://docs.callkaro.ai/api-reference/call-context.
+
+Traps:
+- **Turn it on before the call starts.** Calls register for context when they begin; switching it
+  on mid-call does not reach that call. Publish the version if it is not live yet.
+- **A 404 is normal after hang-up.** The sender should treat it as "call over", not retry in a loop.
+- **Write facts, not instructions to the caller.** The agent decides how to use it; with `speak` it
+  will mention it now, so keep it short and safe to say aloud.
+- **Prefer `call_sid`.** With `phone_number`, two live calls to the same number at once reach the newer one.
+- Dashboard test calls can be reached by `call_sid` only (they have no phone number).
+
 ## Safe editing
 
 The backend replaces `agentMemory` whole, so sending `{call_filters: …}` alone **erases**
-`voice_rotation_config`, and the reverse. `ck agents memory` and `ck agents voice-rotation` read the
-current object, change only the flags you passed and send it all back, so use them. If you must use
+`voice_rotation_config` and `live_context`, and the reverse. `ck agents memory`, `ck agents voice-rotation`
+and `ck agents live-context` read the current object, change only the flags you passed and send it all
+back, so use them. If you must use
 `ck agents update --set`, read the version first and send the complete `agentMemory`:
 
 ```bash
 ck agents get <agentId> --versions <vid> --json   # copy agentMemory, edit, send it all
-ck agents update <agentId> --versions <vid> --set '{"agentMemory":{"enabled_for_call":true,"call_filters":{"maxCalls":5,"onlyConnected":true,"maxDays":30,"additionalAgents":{"mode":"self","agentIds":[]},"includeTranscript":false},"voice_rotation_config":{"enabled":false}}}'
+ck agents update <agentId> --versions <vid> --set '{"agentMemory":{"enabled_for_call":true,"call_filters":{"maxCalls":5,"onlyConnected":true,"maxDays":30,"additionalAgents":{"mode":"self","agentIds":[]},"includeTranscript":false},"voice_rotation_config":{"enabled":false},"live_context":{"enabled":false,"mode":"silent"}}}'
 ```
 
 After any change, run the checks in [verify-and-review.md](verify-and-review.md), and publish the

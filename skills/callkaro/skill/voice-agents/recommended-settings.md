@@ -161,9 +161,11 @@ an agent.
 | Max Days | `call_filters.maxDays` | 30 |
 | Additional Agents Mode | `call_filters.additionalAgents.mode` | `self` |
 | Include Transcript | `call_filters.includeTranscript` | Off |
+| Live Call Context | `live_context.enabled` | Off (turn on only when the customer's system will send context during calls) |
+| When context arrives | `live_context.mode` | `silent` |
 
-`agentMemory` is replaced as a whole, so it also holds `voice_rotation_config`. Never send
-`call_filters` without the rest. Use `ck agents memory` / `ck agents voice-rotation` instead
+`agentMemory` is replaced as a whole, so it also holds `voice_rotation_config` and `live_context`. Never send
+`call_filters` without the rest. Use `ck agents memory` / `ck agents voice-rotation` / `ck agents live-context` instead
 ([call-memory-and-rotation.md](call-memory-and-rotation.md)).
 
 ## Post-call strategy
