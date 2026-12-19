@@ -26,7 +26,10 @@ with a safe default.
   post-call fields plus the verdict, judged against `success_criteria` (F7, F10, F15).
 - Every result row contains:
   - `status` (`pending`, `running`, `done`) and `epoch`;
-  - `analysis_status` (`pass`, `fail` or `invalid`), `is_pass`, `rating` (0–10) and `summary`;
+  - `analysis_status` (`pass`, `fail` or `invalid`), `is_pass`, `rating` (0–10) and `summary`: always the
+    grader's own answer;
+  - `manual_status` (`pass`, `fail` or empty), `manual_note` and `manual_at`: set when a person marked the
+    result by hand;
   - `is_performed_like_user`: the grader's view of whether the caller followed its `prompt`;
   - `transcript`: each turn, with the function calls the agent made on that turn (name, arguments,
     result, `is_mock`);
@@ -36,6 +39,11 @@ with a safe default.
   - `credits` (customer cost) and, with the logs permission, `logfile_url`.
 - Results are tied to the version's latest commit when the run started. The dashboard marks a suite out
   of date once the version has newer commits.
+- A **hand mark** (the Pass/Fail switch on the dashboard's run page, `ck qa verdict`, MCP
+  `set_qa_result_verdict`) overrides the grader for one case of one finished run. It covers every epoch of
+  that case in that run, needs a written reason, and is what accuracy, certification and reports count.
+  The grader's answer stays in `analysis_status`, and a reset brings it back. Each run in `get_qa_suites` /
+  `ck qa runs --json` lists its marks in `manual` (`status`, `by`, `at`, `note` per test case id).
 - A **human run** (`ck qa human`, MCP `record_qa_human_run`) stores one verdict per human case: pass or
   fail, a note, and optionally the `call_sid` of the test call, whose transcript then shows with the result.
 
