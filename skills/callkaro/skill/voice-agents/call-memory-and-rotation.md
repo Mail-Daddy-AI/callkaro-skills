@@ -122,12 +122,12 @@ curl -X POST https://api.callkaro.ai/call/context \
 | Body field | Required | Meaning |
 |---|---|---|
 | `call_sid` | one of the two | The call's id (returned when the call is created, and in webhooks). Always reaches the exact call. Preferred. |
-| `phone_number` | one of the two | The customer's number in any format (`+91 98765 43210`, `919876543210`, `9876543210`); reaches the account's latest live call with that number. |
+| `to_number` | one of the two | The customer's number, the same `to_number` as in `/call/outbound` (for an inbound call, the caller's number). Any format (`+91 98765 43210`, `919876543210`, `9876543210`); reaches the account's latest live call with that number. |
 | `context` | yes | Up to 4000 characters, written as a fact for the agent. |
 | `mode` | no | `silent` / `speak`; overrides the version's mode for this request. |
 
 Answers: `200 {"status":"success","call_sid":"..."}`; `401` missing or invalid key; `400` bad body
-(no context, over 4000 characters, bad mode, neither `call_sid` nor `phone_number`); `404` the call
+(no context, over 4000 characters, bad mode, neither `call_sid` nor `to_number`); `404` the call
 has ended or the version has live context off. Docs: https://docs.callkaro.ai/api-reference/call-context.
 
 Traps:
@@ -136,7 +136,7 @@ Traps:
 - **A 404 is normal after hang-up.** The sender should treat it as "call over", not retry in a loop.
 - **Write facts, not instructions to the caller.** The agent decides how to use it; with `speak` it
   will mention it now, so keep it short and safe to say aloud.
-- **Prefer `call_sid`.** With `phone_number`, two live calls to the same number at once reach the newer one.
+- **Prefer `call_sid`.** With `to_number`, two live calls to the same number at once reach the newer one.
 - Dashboard test calls can be reached by `call_sid` only (they have no phone number).
 
 ## Safe editing
