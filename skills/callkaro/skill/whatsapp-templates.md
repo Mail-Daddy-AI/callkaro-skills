@@ -63,7 +63,7 @@ Both are `MARKETING` only (the default when `type` is set) and have no `header`.
     "buttons": [{ "type": "QUICK_REPLY", "text": "Interested" }, { "type": "URL", "text": "Buy", "url": "https://x.com/{{1}}", "example": "https://x.com/swift" }] }
   ```
   `header.type` is `IMAGE` or `VIDEO` on every card; the CLI uploads `file`, otherwise give a `handle`. The card body is optional
-  (≤160 chars) but on all cards or none; up to 2 buttons with the same types in the same order on every card; no click tracking.
+  (≤160 chars) but on all cards or none; 1 or 2 buttons (Meta rejects a card with none) with the same types in the same order on every card; no click tracking.
   When sending, every card needs its media: mapping keys `CARD[0]::HEADER::MEDIA`, `CARD[0]::BODY::{{1}}`,
   `CARD[0]::BUTTON_URL[1]::{{1}}`; campaign CSV columns `card_0_body_1`, `card_0_button_1_1`, with the card images entered once
   on the campaign form. A carousel cannot be a campaign's follow-up message.
