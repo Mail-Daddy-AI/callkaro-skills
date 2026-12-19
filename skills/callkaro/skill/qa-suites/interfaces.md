@@ -47,6 +47,7 @@ check what was stored.
 | `delete_qa_suite` | `agentId`, `suiteId` |
 | `start_qa_run` | `agentId`, `suiteId`, `versionIds[]`, `epochs` (`"tier"` default, or 1–10), `testCaseIds[]` to re-run only those |
 | `record_qa_human_run` | `agentId`, `suiteId`, `versionId`, `results: [{ testCaseId, isPass, note, callSid }]` |
+| `set_qa_result_verdict` | `agentId`, `runId`, `testCaseId`, `verdict` (`pass`, `fail` or `reset`), `note` (required with pass or fail): mark one case of a finished run by hand |
 | `get_qa_run_results` | `agentId`, `runId`, optional `testCaseId`: results with transcripts |
 
 ## 2.3 CLI
@@ -67,7 +68,8 @@ check what was stored.
 | `ck qa suite-delete <agentId> <suiteId> [--yes]` | Delete a suite |
 | `ck qa run <agentId> --suite <suiteId> --versions <id,id> [--epochs tier\|<1-10>] [--cases <id,id>]` | Start AI runs, one per version (async; default `--epochs tier`) |
 | `ck qa human <agentId> --suite <suiteId> --versions <versionId> --results <json\|@file>` | Record human verdicts: `[{"testCaseId","is_pass","note","call_sid"}]` |
-| `ck qa runs <agentId> [--json]` | List runs with status and pass counts |
+| `ck qa verdict <agentId> <runId> --case <testCaseId> --pass\|--fail --note <reason>` | Mark one case of a finished run by hand, overriding the grader; `--reset` instead puts the grader's result back |
+| `ck qa runs <agentId> [--json]` | List runs with status and pass counts (hand marks counted) |
 | `ck qa results <agentId> <runId> [--case <testCaseId>] [--json]` | Read results with transcripts |
 
 Commands and tools take the real `_id` of a case or suite, never the `display_id`. `ck qa generate` and

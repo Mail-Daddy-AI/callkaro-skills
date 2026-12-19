@@ -33,11 +33,19 @@
    3. **Post-call.** Each `post_call` value equals the expected value in the criteria.
    4. **Verdict.** Only now read `is_pass`, `rating` and `summary`. A PASS that contradicts steps 2–3 is a
       **FAIL with loose criteria**: count it as FAIL and tighten the test.
+   5. **Hand marks.** If `manual_status` is `pass` or `fail`, a person overrode the grader and the
+      dashboard counts that mark. Report the case with the mark, and quote `manual_note` and who set it
+      (the run's `manual` object). Never treat a hand-marked pass as a grader pass.
 9. **Aggregate per case across the epochs that ran** and apply the pass rule ([5.2](plan-the-suite.md#52-tiers-epochs-and-pass-rules-phase-e)): a case passes
    when at least half its graded epochs pass (1 of 2, 2 of 3, 3 of 5); otherwise it fails. Invalid epochs
    are left out. Still read every failed transcript of a passing case: it shows what some real calls hit.
 10. **Re-run what failed** after a fix with `--cases <failed ids>` on the new version, then the full suite
     before calling it done ([fixing-and-regression.md](fixing-and-regression.md)).
+11. **Mark by hand only on the user's say-so.** `ck qa verdict <agentId> <runId> --case <id> --pass|--fail
+    --note "<reason>"` changes what the dashboard certifies, so run it only when the user asks, and only
+    when the transcript proves the grader wrong. Put the evidence in the note. A test defect is still fixed
+    in the test ([8.2](#82-triage-every-failure-to-exactly-one-owner)): the mark corrects this run's
+    result, it does not replace fixing the criteria.
 
 ## 8.2 Triage every failure to exactly one owner
 
