@@ -96,9 +96,9 @@ Every linked file is a graph node. Follow links inside a node only when relevant
 
 ### QA Suites
 
-- [Anti-patterns seen in real suites (never do these)](skill/qa-suites/anti-patterns.md) — Thirteen test and criteria mistakes seen in real suites and why each gives false results; check when a test feels loose.
+- [Anti-patterns seen in real suites (never do these)](skill/qa-suites/anti-patterns.md) — Nineteen test and criteria mistakes seen in real suites and why each gives false results; check when a test feels loose.
 - [Fixing and regression](skill/qa-suites/fixing-and-regression.md) — After a failure: clone the version, fix the right field for the agent type, run old and new side by side in one suite run, re-run failed cases then the full suite, and turn incidents into tests.
-- [How QA Suites actually work](skill/qa-suites/how-qa-suites-work.md) — What an AI run and a human run are and do, the platform facts F1–F17 (static and empty mocks, pre-call and on-connected handling, caller hang-ups, invalid results, the 0–10 grader rating, what the grader sees, how calls end, KB placeholder), and what is still unverified. Mandatory first read.
+- [How QA Suites actually work](skill/qa-suites/how-qa-suites-work.md) — What an AI run and a human run are and do, the platform facts F1–F17 (static and empty mocks, pre-call and on-connected handling, caller hang-ups, invalid results, the grader's verdict and rating, what the grader sees, how calls end, KB placeholder), and what is still unverified. Mandatory first read.
 - [Interfaces](skill/qa-suites/interfaces.md) — QA Suites test case and suite fields, pillars and sub-categories, the MCP tools and ck qa commands for cases, AI generation, suites, runs (tier or fixed epochs, re-running chosen cases), human runs and results.
 - [Phase B: Lint the configuration and the prompt](skill/qa-suites/lint-config-and-prompt.md) — Phase B: configuration lint checklist (opening, end lines, functions vs prompt, transfer, capabilities, pathway, language, post-call) and prompt gap analysis, run before any test.
 - [Phases C–E: classify, derive, prioritise](skill/qa-suites/plan-the-suite.md) — Phases C–E: what the simulated caller can't observe (human cases), tiers P0–P3 with tier epochs and pass rules, the epoch-mode question, tests to derive by bot type and feature, the universal negative pack U1–U12, suite sizing, and the pillar and sub-category for each test.
@@ -108,7 +108,7 @@ Every linked file is a graph node. Follow links inside a node only when relevant
 - [Phase H: Create, run, read, gate, report](skill/qa-suites/run-triage-report.md) — Phase H: create the cases and the suite (ticket), run the smoke test then the suite by tier or fixed epochs, record human cases, read results in order (validity, mechanics, post-call, verdict), re-run invalid or failed cases, triage each failure to an owner, the release gate with the dashboard certification, and the report format.
 - [Phase G: Self-review before creating anything](skill/qa-suites/self-review.md) — Phase G: the coverage, per-test and suite checklist to pass before creating any case or suite. Mandatory.
 - [Worked examples](skill/qa-suites/worked-examples.md) — Worked QA cases to copy the shape of: a function-error test with its ck qa commands, a capability test, a guardrail attack, a pathway boundary test, a sizing example and a human case.
-- [Phase F: Write each test](skill/qa-suites/write-tests.md) — Phase F: the parts of a QA case, name format, human-like caller persona and prompt templates, lenient success criteria template with the universal FAIL lines, variables, mock rules, the simulator model, and how to write human cases.
+- [Phase F: Write each test](skill/qa-suites/write-tests.md) — Phase F: the parts of a QA case, name format, human-like caller persona and prompt templates (full spoken line per beat, every question up to the close, the escape line, untestable beats), lenient success criteria template with the universal FAIL lines, approved lines, agreed-rule and field-order checks, variables, mock rules, the simulator model, and how to write human cases.
 
 ### Chat Simulations
 
