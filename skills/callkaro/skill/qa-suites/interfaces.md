@@ -20,7 +20,7 @@ The API and CLI JSON use these snake_case names; MCP tools take the camelCase na
 | `success_criteria` (`successCriteria`) | Numbered checks for the grader; for a human case, what the tester listens for | Yes |
 | `test_variables` (`testVariables`) | Values for every `{{variable}}` and every pre-call output field | Yes, whenever the version uses any variable |
 | `test_functions` (`testFunctions`) | Mocks: `[{ "name": "<exact function name>", "mock": true, "response": <object> }]` (`mock` defaults to true; `false` runs the real function) | Yes, whenever the version has any in-call function |
-| `simulator_model` (`simulatorModel`) | Model that plays the caller; must be in the allowed list, else 400. Empty falls back to `gpt-4.1-nano` | Set it, and use one model for the whole suite |
+| `simulator_model` (`simulatorModel`) | Model that plays the caller; must be in the allowed list, else 400. Empty falls back to `gpt-6-luna` | Set it, and use one model for the whole suite |
 
 Each case also gets a `display_id` per pillar (`TEC-01`, `FLW-03`, `BIZ-02`, `HUM-01`) and a `source`
 (`manual`, `ai`, `cli`). Invalid tier, pillar or type values are replaced by defaults, not rejected, so

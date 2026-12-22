@@ -19,13 +19,20 @@ create cases until it passes. Cases drafted by `ck qa generate` go through the s
 - [ ] The caller script has every fact the bot will ask for, consistent with `test_variables`.
 - [ ] The caller cannot "help" the bot or hint at the answer.
 - [ ] The caller holds back from hanging up, unless the test is about leaving.
-- [ ] No impossible behaviour (audio, silence, keypad, interruption mid-sentence).
+- [ ] Every beat has the full line the caller speaks, in the call's language; no notes like "Ownership: …" or "Optional: …".
+- [ ] The beats answer every question the bot asks, in its flow order, from the greeting to the closing line, so the scenario is reached.
+- [ ] No exit line; the escape line (third identical repeat only) restates the answer and never leaves, defers or opts out.
+- [ ] No impossible behaviour (audio, silence or "say nothing", keypad, interruption mid-sentence, two
+      people talking at once, anything after the bot's closing line); such scenarios are human cases.
 - [ ] Every in-call function is mocked with a non-empty response; target function has the right variant; others have sentinels.
 - [ ] Every variable is supplied.
 - [ ] `simulator_model` is set, the same for every case.
 - [ ] Criteria are numbered, observable, cite prompt rules, include the close, include all universal FAIL
       lines and the expected post-call line, and spell out any value from `test_variables` they rely on.
 - [ ] No criterion asks for behaviour the prompt does not require (except universal lines and safe defaults).
+- [ ] Every criterion and FAIL line was checked against the bot's agreed rules (dossier R/G rules, client sign-off); none contradicts them.
+- [ ] Any check on a fixed line (closing, opening, disclaimer) has every approved line written out in full.
+- [ ] Every case where the bot collects data has a field-order and completeness check.
 - [ ] No criterion asks the grader to count, compare or investigate.
 - [ ] Name follows the format and says what breaks.
 
