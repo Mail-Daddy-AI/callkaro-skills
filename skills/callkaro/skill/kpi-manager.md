@@ -48,16 +48,16 @@ Scalar flags:
 | Flag | Field |
 |---|---|
 | `--rca-prompt <text>` | `rca_prompt` (max 10,000 chars; `""` clears it, so RCA covers all calls and metrics) |
-| `--rca-model <name>` | `rca_model` + `rca_llms` (provider is worked out from the name; `""` uses the default) |
+| `--rca-model <name>` | `rca_model` + `rca_llms` (provider is worked out from the name; `""` clears it, so RCA runs on the platform's own model) |
 | `--auto-rca on\|off` | `nightly_rca_enabled` — nightly RCA email when a metric misses its target |
 | `--auto-report on\|off` | `report_enabled` — scheduled KPI report email. Turning it on needs at least one recipient |
 | `--recipients a@x.com,b@x.com` | `report_config.recipients` (max 10) |
 | `--report-window 08:00-20:00` | `report_config.min_trigger_time` / `max_trigger_time` (IST) |
 | `--report-every <hours>` | `report_config.interval_hours`. Under 24: sends at min, min+gap … up to max, every day. 24 or more: whole days only, sends once at the min time and the max time is ignored |
 
-RCA models: `gpt-5.6-luna` (default), `gpt-5.6-sol`, `callkaro/krishna-2.5`,
-and the two Claude Bedrock ARNs the dashboard lists. Copy a model name from
-`ck kpi get <agentId> --json` or from the dashboard; never invent one.
+RCA model: use `callkaro/krishna-2.5`. Any other model is refused unless CallKaro
+has granted it to the account; the error lists the supported ones. A model saved
+earlier can be refused too, so don't copy it from `ck kpi get` without checking.
 
 `--set` takes the structured fields: `api_endpoints`, `python_data_sources`,
 `expression_data_sources`, `kpi_metrics`, `rca_prompt`, `rca_model`,

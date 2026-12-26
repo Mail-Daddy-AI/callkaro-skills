@@ -42,8 +42,8 @@ Topic key -> open this node:
 | `gender_prompt_snippet` | string | `null` | call |
 | `default_language` | enum | `"en"` | script |
 | `silence_language` | enum + `multi` | `"en"` | call |
-| `model` | string | `gpt-4o-mini` | llm |
-| `secondary_model` | string | `gpt-4o-mini` | llm |
+| `model` | string | `callkaro/arjuna-2.5` | llm |
+| `secondary_model` | string | `gpt-5.4-nano` | llm |
 | `temperature` | number 0–10 | `8` | llm |
 | `caching_strategy` | enum | `"response"` | llm |
 | `voice_configuration` | object | platform default (Eleven Labs) | voice |
