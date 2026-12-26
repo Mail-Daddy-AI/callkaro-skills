@@ -46,8 +46,11 @@ ck agents revert <agentId> <commitId>               # restore a snapshot (asks f
   asks for confirmation; pass `--yes` only when the user has already approved.
   Never revert a **published or A/B** version without telling the user — calls
   use it immediately; use `compare` first to show what will change.
-- Over MCP, history and compare are read-only tools (`list_agent_commits`,
-  `get_agent_commit`, `compare_agent_versions`); there is no revert tool.
+- A primary model the account may no longer use is replaced on revert: with
+  Arjuna, or Krishna for post-call. The success message names each one
+  (`gpt-4.1 → callkaro/arjuna-2.5`); pass that on to the user.
+- Over MCP: `list_agent_commits`, `get_agent_commit` and `compare_agent_versions`
+  (read-only), and `revert_agent_commit`.
 
 ### Clone a sibling version
 

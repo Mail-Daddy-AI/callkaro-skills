@@ -32,7 +32,8 @@ patch against it.
 ## Create safely
 
 1. `ck whoami`, then pick the agent type (see [Agent types](#agent-types)).
-2. `ck chat-agents models --json` (copy model IDs exactly) and
+2. `ck chat-agents models --json` (copy model IDs exactly; when `slots` is listed,
+   `chatModel` needs `primary`) and
    `ck chat-agents list --json` (avoid duplicates).
 3. `ck chat-agents create '{"chatAgentName":"Support Chat"}'`: that is the
    minimum. Omitted fields get safe defaults (`whatsapp`/`ai`/`in-progress`,
@@ -41,7 +42,9 @@ patch against it.
 4. Read it back: `ck chat-agents get <id> --versions <versionId> --json`.
 
 The CLI validates shape, ranges, function names and webhooks locally; the
-backend still decides model availability.
+backend still decides model availability, on every save: an older version whose
+primary model is no longer supported is refused until it changes
+([which models are allowed](voice-agents/reference/llm-and-postcall.md#which-models-are-allowed)).
 
 ## WhatsApp number
 
@@ -174,7 +177,9 @@ ck chat-agents compare <agentId> --commits --a <commitA> --b <commitB>  # diff t
   holding the version's full state. `commits` lists them newest first.
 - **`revert`** sets a version back to a commit's state. The revert is itself
   recorded as a new commit, so it can be undone the same way; the version keeps
-  its own type. Run `compare` first to show the user what will change.
+  its own type. Run `compare` first to show the user what will change. A primary
+  model the account may no longer use is replaced with Arjuna, and the success
+  message says so; tell the user.
 - **`compare`** lists changed fields (text fields show line counts; functions and
   flow-graph nodes show `+added -removed ~changed`). `--field <name>` prints one
   field A then B; `--json` returns everything, including per-node and per-function

@@ -12,13 +12,19 @@ Part of the [version reference](../AGENT-VERSION-REFERENCE.md) (which document a
 | `temperature` | number | `3` | **Version-level scale is 0–10**. Capability `llms.temperature` is **0–1** (new-agent default 0.2). Never copy one into the other without ×10 / ÷10. |
 | `caching_strategy` | `response` \| `sentence` \| `none` | `response` | `response` caches whole responses (fastest repeats), `sentence` caches per sentence (more reuse, finer grain), `none` disables it. |
 
-Typical model families available: `gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, `gpt-4.1-mini`, `gpt-4.1-nano`,
-`gpt-5-mini`, `gpt-5-nano`, `gpt-5.1-chat`, `gpt-5.2-chat`, `gpt-5.4-mini`, `gpt-5.4-nano`,
-`openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `gpt-4o-realtime-preview`,
-`gpt-4o-mini-realtime-preview`, `gemini-2.5-flash`, `llama-3.1-8b-instant`,
-`llama-3.3-70b-versatile`, `meta-llama/llama-4-scout-17b-16e-instruct`,
-`moonshotai/kimi-k2-instruct`, `qwen/qwen3-32b`. Availability is account- and deployment-dependent —
-query the platform's model list rather than hardcoding.
+### Which models are allowed
+
+- **Primary** (`model`, a capability's `llms.primary_model`, `post_call_strategy`, a chat agent's
+  `chatModel`): CallKaro's own models only, `callkaro/arjuna-2.5` for conversation and
+  `callkaro/krishna-2.5` for post-call. CallKaro can grant an account more.
+- **Secondary** fields take other models too, such as `gpt-5.4-nano`.
+- **Look it up, don't guess:** over MCP, `list_llm_models`; when a model lists `slots`, it can only fill
+  those. The CLI has no list for voice agents, but a refused save names the supported models.
+- **An older version can be refused on any save**, even a prompt-only one, if its stored primary model
+  is no longer supported: `Model "gpt-4.1" is not supported as the primary model for this account.
+  Supported models: …`. Nothing is saved, and calls keep running on the old model. Tell the user, and
+  once they agree, send the supported model in the same update as their change. Recommend testing it,
+  because the agent will behave differently.
 
 **Realtime models are special:** when `model` contains `realtime`, the voice provider must be
 `Open AI` (and Open AI is not selectable for non-realtime models). Realtime agents also hide the
@@ -34,7 +40,7 @@ On type 3, version-level `model`/`secondary_model`/`temperature` do not drive ro
 | Field | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `postcall` | object[] | `[]` | Variables extracted from the transcript **after** the call. |
-| `postcallmodel` | enum | `callkaro/krishna-2.5` | Legacy fallback used when `post_call_strategy` is absent or empty. Preserve existing values; use the strategy fields for new configurations. |
+| `postcallmodel` | enum | `callkaro/krishna-2.5` | Legacy fallback used when `post_call_strategy` is absent or empty. Preserve existing values unless a save refuses them; use the strategy fields for new configurations. |
 | `post_call_strategy` | object | four duration buckets use `callkaro/krishna-2.5`; `only_agent_turns` uses `DEFAULT_VALUES` | Primary model **per call-duration bucket** — keys `1-10`, `11-30`, `31-60`, `>60` (seconds) and `only_agent_turns`. `DEFAULT_VALUES` skips model extraction and uses configured field fallbacks. |
 | `secondary_post_call_strategy` | object | four duration buckets use `gpt-5.4-nano`; `only_agent_turns` uses `DEFAULT_VALUES` | Secondary post-call fallback with the same five-key shape. |
 | `post_call_analysis_prompt` | string | `""` | How to analyse the transcript. |

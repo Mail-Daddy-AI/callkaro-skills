@@ -301,6 +301,9 @@ overwrite a value that was chosen on purpose, and a live agent's quality depends
   If more than 8 fields would still change, it refuses unless you add `--yes`. Treat that refusal as a
   sign the patch is too big: trim it, and add `--yes` only when the user really asked for that many
   changes.
+- **One exception, the primary model:** if the save says a model `is not supported as the primary model`,
+  the version can't be saved until it changes. Ask the user before switching it
+  ([which models are allowed](reference/llm-and-postcall.md#which-models-are-allowed)).
 
 Rules:
 
