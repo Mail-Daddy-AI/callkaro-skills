@@ -26,6 +26,7 @@ create cases until it passes. Cases drafted by `ck qa generate` go through the s
       people talking at once, anything after the bot's closing line); such scenarios are human cases.
 - [ ] Every in-call function is mocked with a non-empty response; target function has the right variant; others have sentinels.
 - [ ] Every variable is supplied.
+- [ ] Every fixed post-call value is in `expected_post_call` with the exact variable name; no free text there.
 - [ ] `simulator_model` is set, the same for every case.
 - [ ] Criteria are numbered, observable, cite prompt rules, include the close, include all universal FAIL
       lines and the expected post-call line, and spell out any value from `test_variables` they rely on.
