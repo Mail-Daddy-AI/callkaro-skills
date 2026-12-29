@@ -1,5 +1,5 @@
 # KPI Manager
-<!-- graph-summary: KPI Manager per voice agent: data sources, KPI metrics with targets, the RCA prompt and model, Auto RCA, the scheduled KPI report (recipients, IST window, gap), RCA preview and on-demand runs, metric history, building reports from JSON (ck kpi report variables/save/list/primary), report preview, PDF export and delivery log; the ck kpi commands and the rules for safe edits. -->
+<!-- graph-summary: KPI Manager per voice agent: data sources, KPI metrics with targets, the RCA prompt and model, Auto RCA, Include test calls (count or leave out test calls), the scheduled KPI report (recipients, IST window, gap), RCA preview and on-demand runs, metric history, building reports from JSON (ck kpi report variables/save/list/primary), report preview, PDF export and delivery log; the ck kpi commands and the rules for safe edits. -->
 
 KPI Manager tracks business numbers for one voice agent. **Data sources**
 supply values, **KPI metrics** compare a value with a target, and when a metric
@@ -13,7 +13,7 @@ Manager.
 | Command | What it does |
 |---|---|
 | `ck kpi list [--json]` | Agents that already have KPI Manager set up. |
-| `ck kpi get <agentId> [--json] [--file cfg.json]` | Whole config: data sources, metrics, RCA prompt/model, Auto RCA, Auto Report, report schedule. `--file` saves JSON you can edit and send back. |
+| `ck kpi get <agentId> [--json] [--file cfg.json]` | Whole config: data sources, metrics, RCA prompt/model, Auto RCA, Auto Report, Include test calls, report schedule. `--file` saves JSON you can edit and send back. |
 | `ck kpi update <agentId> [--set <json\|@file>] [flags]` | Change the config. Only the fields you pass change. |
 | `ck kpi delete <agentId> [--yes]` | Delete the agent's whole KPI Manager config. Cannot be undone. |
 | `ck kpi history <agentId,agentId…> [--start] [--end] [--json]` | Daily actual % vs target % per metric (default: last 30 days). |
@@ -51,6 +51,7 @@ Scalar flags:
 | `--rca-model <name>` | `rca_model` + `rca_llms` (provider is worked out from the name; `""` clears it, so RCA runs on the platform's own model) |
 | `--auto-rca on\|off` | `nightly_rca_enabled` — nightly RCA email when a metric misses its target |
 | `--auto-report on\|off` | `report_enabled` — scheduled KPI report email. Turning it on needs at least one recipient |
+| `--include-test-calls on\|off` | `include_test_calls` — count test calls in metrics, RCA and reports. On by default. See [Test calls](#test-calls) |
 | `--recipients a@x.com,b@x.com` | `report_config.recipients` (max 10) |
 | `--report-window 08:00-20:00` | `report_config.min_trigger_time` / `max_trigger_time` (IST) |
 | `--report-every <hours>` | `report_config.interval_hours`. Under 24: sends at min, min+gap … up to max, every day. 24 or more: whole days only, sends once at the min time and the max time is ignored |
@@ -61,9 +62,9 @@ earlier can be refused too, so don't copy it from `ck kpi get` without checking.
 
 `--set` takes the structured fields: `api_endpoints`, `python_data_sources`,
 `expression_data_sources`, `kpi_metrics`, `rca_prompt`, `rca_model`,
-`rca_llms`, `nightly_rca_enabled`, `report_enabled`, `report_config`. Unknown
-keys are refused (`agentId` is ignored, so `get --json` output can be sent
-back).
+`rca_llms`, `nightly_rca_enabled`, `report_enabled`, `include_test_calls`,
+`report_config`. Unknown keys are refused (`agentId` is ignored, so `get --json`
+output can be sent back).
 
 **Each list replaces the saved list.** Sending `kpi_metrics` with one metric
 deletes the others. To add or change one item, fetch, edit, send the whole list:
@@ -79,6 +80,19 @@ ck kpi update <agentId> --set @kpi.json
 leaves the report layouts alone. Change report layouts with `ck kpi report
 save`, not `update --set` (an edit to the top-level copy of the primary report
 is carried into `reports[]`, but editing both at once is refused).
+
+## Test calls
+
+`--include-test-calls off` leaves out browser tests, test chats and test links
+(`agent-test`) and test phone calls from the agent page (`outbound-test`).
+Website widget, inbound and all other outbound calls always count.
+
+- Keep it on for an agent whose calls are all test calls, or every number
+  becomes zero.
+- Reports and new RCA runs follow it as soon as it is saved. `ck kpi history`
+  and data source values follow it from the next nightly run; days already
+  recorded don't change.
+- When totals are lower than `ck calls` shows, check this setting first.
 
 ## Data sources
 
