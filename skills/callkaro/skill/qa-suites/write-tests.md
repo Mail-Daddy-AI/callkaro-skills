@@ -246,8 +246,16 @@ Expected post-call: {field} = {value}; {field} = {value}.
   details, unless an agreed rule requires the exact words: then write every approved line into the check
   (see above).
 - **Never ask the grader to investigate, document, count across runs or compare versions** ([F13](how-qa-suites-work.md#12-verified-behaviour-you-must-design-around)).
-- **Expected post-call line** goes last. The grader extracts `post_call` in the same step but does not
-  check it against this line; you check it yourself when reading results ([8.1](run-triage-report.md#81-run-and-read)).
+- **Expected post-call values go in `expected_post_call`** (`--expected-post-call`, MCP `expectedPostCall`).
+  They are compared in code after the run, and any mismatch fails the result.
+  - Use the exact variable names from the dossier; a name the agent does not have always fails.
+  - Set only fixed values: status, selector, boolean, number, pin code, date in the field's own format.
+    Text ignores case and extra spaces but is otherwise exact, so leave out summaries, reasons and any
+    value the agent can word freely.
+  - An empty expected value means "not checked", so a field that must stay empty cannot be set here.
+- **Expected post-call line** goes last in the criteria, for what `expected_post_call` cannot hold: fields
+  that must be empty and values that depend on the call ("the second option the agent offered"). You check
+  these yourself when reading results ([8.1](run-triage-report.md#81-run-and-read)).
 
 ## 6.4 When the prompt is silent: safe-default expectations
 

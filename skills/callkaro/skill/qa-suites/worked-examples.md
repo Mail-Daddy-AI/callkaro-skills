@@ -91,7 +91,8 @@ Create it and add it to the suite (files hold the texts and JSON above):
 ck qa case-create <agentId> --name "[P0][FN:check_slot_availability][ERROR] Scheduling down, no invented slots, clean close" \
   --type ai --tier P0 --pillar Technical --sub-category "LLM tool calling" \
   --persona "$(cat persona.txt)" --prompt "$(cat prompt.txt)" --criteria "$(cat criteria.txt)" \
-  --model <simulation default from ck qa models> --variables @vars.json --functions @mocks.json
+  --model <simulation default from ck qa models> --variables @vars.json --functions @mocks.json \
+  --expected-post-call '{"slot_booked":false,"call_outcome":"error"}'
 ck qa suite-update <agentId> <suiteId> --add-cases <newTestCaseId>
 ```
 

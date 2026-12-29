@@ -30,7 +30,9 @@
    2. **Mechanics.** Function calls in the transcript match the criteria: names, arguments, order, count.
       No sentinel values leaked. Pre-call results in `functions_called` are as expected. `ended_by` fits
       the test ([F16](how-qa-suites-work.md#12-verified-behaviour-you-must-design-around)): the last agent turn closes and calls `end_call` where expected.
-   3. **Post-call.** Each `post_call` value equals the expected value in the criteria.
+   3. **Post-call.** Fields set in `expected_post_call` carry `matched`; any `false` already made the result a
+      fail. Check the rest against the expected post-call line in the criteria. For a mismatch, read the
+      transcript first: the agent may be wrong, the field's description unclear, or the expected value wrong.
    4. **Verdict.** Only now read `is_pass`, `rating` and `summary`. A PASS that contradicts steps 2–3 is a
       **FAIL with loose criteria**: count it as FAIL and tighten the test.
    5. **Hand marks.** If `manual_status` is `pass` or `fail`, a person overrode the grader and the
