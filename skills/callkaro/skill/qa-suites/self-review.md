@@ -22,7 +22,7 @@ create cases until it passes. Cases drafted by `ck qa generate` go through the s
 - [ ] Every beat has the full line the caller speaks, in the call's language; no notes like "Ownership: …" or "Optional: …".
 - [ ] The beats answer every question the bot asks, in its flow order, from the greeting to the closing line, so the scenario is reached.
 - [ ] No exit line; the escape line (third identical repeat only) restates the answer and never leaves, defers or opts out.
-- [ ] No impossible behaviour (audio, silence or "say nothing", keypad, interruption mid-sentence, two
+- [ ] No impossible behaviour (audio, silence or "say nothing", keypad, an interruption scripted in `prompt`, two
       people talking at once, anything after the bot's closing line); such scenarios are human cases.
 - [ ] Every in-call function is mocked with a non-empty response; target function has the right variant; others have sentinels.
 - [ ] Every variable is supplied.

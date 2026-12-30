@@ -21,6 +21,7 @@ The API and CLI JSON use these snake_case names; MCP tools take the camelCase na
 | `test_variables` (`testVariables`) | Values for every `{{variable}}` and every pre-call output field | Yes, whenever the version uses any variable |
 | `test_functions` (`testFunctions`) | Mocks: `[{ "name": "<exact function name>", "mock": true, "response": <object> }]` (`mock` defaults to true; `false` runs the real function) | Yes, whenever the version has any in-call function |
 | `expected_post_call` (`expectedPostCall`) | Post-call values the AI call must end with: `{ "<exact variable name>": <value> }`. Compared in code after the run; any mismatch makes the result a fail. Empty or missing ones are not checked ([6.3](write-tests.md#63-success_criteria-the-graders-checklist)) | Yes (AI), for every post-call field with a fixed expected value |
+| `interruptions` | Moments where the caller cuts the agent off mid-sentence: `[{ "when": "<what the agent is saying>", "say": "<the caller's line>" }]`, up to 5, each once. If one never happens, a pass becomes `invalid`. The opening line can be cut only if the version allows it; the closing line never can | Only in a test about being interrupted |
 | `simulator_model` (`simulatorModel`) | Model that plays the caller; must be in the allowed list, else 400. Empty falls back to `gpt-6-luna` | Set it, and use one model for the whole suite |
 
 Each case also gets a `display_id` per pillar (`TEC-01`, `FLW-03`, `BIZ-02`, `HUM-01`) and a `source`
@@ -59,7 +60,7 @@ check what was stored.
 | `ck qa models [--json]` | Allowed caller models |
 | `ck qa show <agentId> [--json]` | Counts, suites and recent runs |
 | `ck qa cases <agentId> [--suite <suiteId>] [--json]` | List test cases with their real `_id` |
-| `ck qa case-create <agentId> --name … [--type ai\|human --tier P0..P3 --pillar … --sub-category … --persona … --prompt … --criteria … --model … --variables <json\|@file> --functions <json\|@file> --expected-post-call <json\|@file>]` | Create a case |
+| `ck qa case-create <agentId> --name … [--type ai\|human --tier P0..P3 --pillar … --sub-category … --persona … --prompt … --criteria … --model … --variables <json\|@file> --functions <json\|@file> --interruptions <json\|@file> --expected-post-call <json\|@file>]` | Create a case |
 | `ck qa case-update <agentId> <testCaseId> [same flags]` | Change only the passed fields; `--expected-post-call` replaces the whole set, `{}` clears it |
 | `ck qa case-delete <agentId> <testCaseId> [--yes]` | Delete a case (also leaves every suite) |
 | `ck qa generate <agentId> --requirement … [--pillar … --count <1-10> --versions <versionId>] [--json]` | AI drafts and saves new cases for one pillar |
