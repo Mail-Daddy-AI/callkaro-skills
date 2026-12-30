@@ -10,7 +10,7 @@ For every coverage item, decide one of:
   tests), multi-step function sequences (split into separate tests), using a KB answer (mock
   `use_knowledge_base`, [F17](how-qa-suites-work.md#12-verified-behaviour-you-must-design-around)).
 - **Human case** (`test_type: human`): STT and TTS accuracy, gender detection, noise, accents,
-  interruptions, silence timing, voicemail, DTMF, real transfer legs, hold timer, time limits, real KB
+  interruption timing, silence timing, voicemail, DTMF, real transfer legs, hold timer, time limits, real KB
   retrieval, post-call functions, and any unknown in [1.3](how-qa-suites-work.md#13-not-yet-verified-use-the-safe-default-until-a-probe-confirms) that has not been probed. Write each as a human case in
   the same suite ([6.8](write-tests.md#68-human-cases)), so nobody reads a green AI run as covering them.
 

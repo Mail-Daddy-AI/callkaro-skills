@@ -138,8 +138,9 @@ evidence you want.
 - **No impossible behaviours.** The simulated call is text, one turn each, and ends when the agent says
   its closing line or calls `end_call` ([F1](how-qa-suites-work.md#12-verified-behaviour-you-must-design-around), [F16](how-qa-suites-work.md#12-verified-behaviour-you-must-design-around)). So never script:
   - silence, "say nothing", "don't answer" or a pause for N seconds (the caller always says something);
-  - interrupting mid-sentence, speaking over the agent, or two people talking at once (a second voice,
-    someone in the background answering);
+  - interrupting mid-sentence in `prompt` (use the `interruptions` field instead, [interfaces.md](interfaces.md);
+    it tests what the agent says next, not how fast it stops), or two people talking at once (a second
+    voice, someone in the background answering);
   - keypad presses;
   - anything the caller says or does after the agent's closing line (the call is already over).
   A scenario that needs one of these is **not testable as an AI case**: make it a human case ([6.8](#68-human-cases)),
@@ -316,7 +317,7 @@ come from the scenario, not the caller.
 ## 6.8 Human cases
 
 Use `test_type: human` for everything the simulated caller cannot observe ([5.1](plan-the-suite.md#51-classify-phase-c)): STT, TTS and gender
-detection (Technical), noise, accents, interruptions and pacing, real KB retrieval, real transfers, time
+detection (Technical), noise, accents, how fast the agent stops when interrupted, pacing, real KB retrieval, real transfers, time
 limits, post-call functions. A QA person runs them on a test call and records the verdict.
 
 - **Name and tier** as for AI cases; pillar and sub-category from [5.8](plan-the-suite.md#58-pillars-and-sub-categories).
